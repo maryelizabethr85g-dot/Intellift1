@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Intellift Forum</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+/* =========================================================
+   INTELLIFT FORUM (Single-file demo)
+   Updates:
+   - Centered + more noticeable header title (Intellift Forum)
+   - Theme selector moved to upper-right
+   - Click your name chip to change name (noticeable)
+   - Title input + comment input use same UI style
+   - Upvote/downvote only once per username (already enforced via votedBy)
+   - Reactions: only ONE emoji reaction per username per comment (toggle / switch)
+   ========================================================= */
+
+/* ---------- Theme tokens (defaults) ---------- */
+:root{
+  --bg:#0f1720;
+  --text:#e5e7eb;
+  --muted:#9ca3af;
+
+  --panel:#131c24;
+  --panel2:#0b1220;
+  --border:rgba(255,255,255,0.08);
+
+  --accent:#22c55e;
+  --accent2:#86efac;
+
+  --danger:#ef4444;
+
+  --pill:#1f2a37;
+  --shadow: 0 12px 34px rgba(0,0,0,0.28);
+
+  --radius:18px;
+  --radius-sm:14px;
+  --ring: 0 0 0 3px rgba(34,197,94,0.22);
+}
+
+/* ---------- Theme presets ---------- */
+[data-theme="dark"]{
+  --bg:#0b1220; --text:#e5e7eb; --muted:#9ca3af;
+  --panel:#101a25; --panel2:#0a111a; --border:rgba(255,255,255,0.08);
+  --accent:#3b82f6; --accent2:#93c5fd; --pill:#122033;
+}
+[data-theme="purple"]{
+  --bg:#0d0720; --text:#f3e8ff; --muted:#c4b5fd;
+  --panel:#140a2b; --panel2:#0b051b; --border:rgba(255,255,255,0.10);
+  --accent:#a855f7; --accent2:#d8b4fe; --pill:#1a0f35;
+}
+[data-theme="aurora"]{
+  --bg:#06141f; --text:#e6fff8; --muted:#9de8d6;
+  --panel:#0b2230; --panel2:#061826; --border:rgba(255,255,255,0.10);
+  --accent:#22c55e; --accent2:#86efac; --pill:#0f2f35;
+}
+[data-theme="ocean"]{
+  --bg:#041724; --text:#e0f2fe; --muted:#93c5fd;
+  --panel:#062234; --panel2:#041826; --border:rgba(255,255,255,0.10);
+  --accent:#38bdf8; --accent2:#a5f3fc; --pill:#08324a;
+}
+[data-theme="forest"]{
+  --bg:#071510; --text:#eafff0; --muted:#a7f3d0;
+  --panel:#0b241a; --panel2:#06180f; --border:rgba(255,255,255,0.10);
+  --accent:#10b981; --accent2:#6ee7b7; --pill:#0d2b1e;
+}
+[data-theme="sunset"]{
+  --bg:#1c0b10; --text:#fff7ed; --muted:#fdba74;
+  --panel:#241018; --panel2:#14070b; --border:rgba(255,255,255,0.10);
+  --accent:#fb7185; --accent2:#fdba74; --pill:#2b111a;
+}
+[data-theme="rose"]{
+  --bg:#14070b; --text:#fff1f2; --muted:#fecdd3;
+  --panel:#200c12; --panel2:#12060a; --border:rgba(255,255,255,0.10);
+  --accent:#fb7185; --accent2:#fda4af; --pill:#2a0f16;
+}
+[data-theme="coffee"]{
+  --bg:#120b07; --text:#fff7ed; --muted:#fbc19b;
+  --panel:#1c120c; --panel2:#0e0805; --border:rgba(255,255,255,0.10);
+  --accent:#f59e0b; --accent2:#fcd34d; --pill:#24160e;
+}
+[data-theme="paper"]{
+  --bg:#faf7f0; --text:#111827; --muted:#6b7280;
+  --panel:#ffffff; --panel2:#f3f4f6; --border:rgba(17,24,39,0.14);
+  --accent:#2563eb; --accent2:#60a5fa; --pill:#eef2ff;
+  --shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+[data-theme="mono"]{
+  --bg:#0b0b0b; --text:#f5f5f5; --muted:#bdbdbd;
+  --panel:#121212; --panel2:#0c0c0c; --border:rgba(255,255,255,0.10);
+  --accent:#ffffff; --accent2:#d4d4d4; --pill:#1a1a1a;
+}
+[data-theme="neon"]{
+  --bg:#070014; --text:#e9d5ff; --muted:#c4b5fd;
+  --panel:#0d0323; --panel2:#060013; --border:rgba(255,255,255,0.12);
+  --accent:#22d3ee; --accent2:#a78bfa; --pill:#120430;
+}
+[data-theme="cyber"]{
+  --bg:#060a10; --text:#eaffff; --muted:#7dd3fc;
+  --panel:#0b1220; --panel2:#050914; --border:rgba(255,255,255,0.12);
+  --accent:#facc15; --accent2:#22d3ee; --pill:#0f1a2d;
+}
+[data-theme="lavender"]{
+  --bg:#0d0a18; --text:#f5f3ff; --muted:#ddd6fe;
+  --panel:#120f22; --panel2:#0a0814; --border:rgba(255,255,255,0.10);
+  --accent:#a78bfa; --accent2:#ddd6fe; --pill:#17132c;
+}
+[data-theme="mint"]{
+  --bg:#041411; --text:#ecfeff; --muted:#99f6e4;
+  --panel:#062620; --panel2:#041a16; --border:rgba(255,255,255,0.10);
+  --accent:#2dd4bf; --accent2:#99f6e4; --pill:#073128;
+}
+[data-theme="desert"]{
+  --bg:#1a1208; --text:#fff7ed; --muted:#fdba74;
+  --panel:#23170b; --panel2:#120b05; --border:rgba(255,255,255,0.10);
+  --accent:#f97316; --accent2:#fcd34d; --pill:#2c1c0d;
+}
+
+/* ---------- Base ---------- */
+*{ box-sizing:border-box; }
+html, body{ height:100%; }
+body{
+  margin:0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.45;
+}
+
+/* ---------- Header (center title, right theme) ---------- */
+header{
+  position: sticky;
+  top:0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--panel) 72%, transparent);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+}
+.headerInner{
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 14px 18px;
+  display:grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items:center;
+  gap: 10px;
+}
+.brand{
+  justify-self: center;
+  font-weight: 1000;
+  letter-spacing: .4px;
+  font-size: 20px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.themeWrap{
+  justify-self: end;
+  display:flex;
+  align-items:center;
+  gap: 10px;
+}
+
+/* ---------- Layout ---------- */
+.container{
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 18px;
+}
+
+.topbar{
+  display:flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.topbar .left,
+.topbar .right{
+  display:flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.label{
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* ---------- Cards ---------- */
+.card{
+  background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 96%, transparent), var(--panel));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.row{ display:flex; gap: 10px; align-items:center; flex-wrap:wrap; }
+.split{ display:flex; gap: 10px; align-items:stretch; }
+@media (max-width: 720px){
+  .split{ flex-direction: column; }
+  .headerInner{ grid-template-columns: 1fr auto 1fr; }
+}
+
+/* ---------- Unified Inputs (same style everywhere) ---------- */
+.field{
+  width: 100%;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--panel2);
+  color: var(--text);
+  padding: 10px 12px;
+  outline: none;
+  transition: .15s ease;
+}
+.field:focus{
+  box-shadow: var(--ring);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+select.field{ padding-right: 36px; }
+textarea.field{ resize: vertical; min-height: 92px; }
+
+.tiny{ color: var(--muted); font-size: 12px; }
+.kbd{
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--panel2) 70%, transparent);
+  font-weight: 900;
+  font-size: 12px;
+}
+
+/* ---------- Buttons ---------- */
+button{
+  font: inherit;
+  border: 0;
+  cursor: pointer;
+}
+
+.btn{
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #061018;
+  font-weight: 950;
+  transition: transform .12s ease, filter .12s ease;
+}
+.btn:hover{ filter: brightness(1.03); transform: translateY(-1px); }
+.btn:active{ transform: translateY(0px); }
+
+.btn-ghost{
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--panel2) 65%, transparent);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-weight: 900;
+}
+.btn-ghost:hover{ filter: brightness(1.03); }
+
+.btn-danger{
+  background: color-mix(in srgb, var(--danger) 85%, #000);
+  color: #fff;
+}
+
+/* ---------- Name button (noticeable) ---------- */
+.nameBtn{
+  display:inline-flex;
+  align-items:center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--text);
+  font-weight: 950;
+}
+.nameBtn:hover{ filter: brightness(1.05); }
+.nameDot{
+  width:10px; height:10px; border-radius:999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+/* ---------- Posts ---------- */
+#posts{ display:flex; flex-direction: column; gap: 12px; }
+.post{ padding: 14px; }
+.postHead{
+  display:flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+/* More noticeable title */
+.postTitle{
+  font-weight: 1000;
+  letter-spacing: .2px;
+  font-size: 20px;
+  line-height: 1.2;
+  display:inline-block;
+  padding: 7px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--border));
+}
+
+.meta{
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.postActions{
+  display:flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.pill{
+  display:inline-flex;
+  align-items:center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--panel2) 60%, transparent);
+  font-weight: 900;
+  font-size: 12px;
+}
+
+.voteBox{
+  display:flex;
+  align-items:center;
+  gap: 8px;
+}
+
+.hr{
+  height:1px;
+  background: var(--border);
+  margin: 12px 0;
+}
+
+.comment{
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--panel2) 70%, transparent);
+  margin-top: 10px;
+}
+.comment .cHead{
+  display:flex;
+  align-items:flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.comment .cBody{ margin-top: 6px; white-space: pre-wrap; }
+.indent{ margin-left: 16px; border-left: 2px solid var(--border); padding-left: 12px; }
+
+.emojiBar{
+  display:flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.emojiBtn{
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-weight: 900;
+}
+.emojiBtn:hover{ filter: brightness(1.05); }
+.emojiBtn.active{
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+/* ---------- Empty state ---------- */
+#emptyState{
+  text-align: center;
+  padding: 18px;
+  border-radius: var(--radius);
+  border: 1px dashed var(--border);
+  color: var(--muted);
+}
+
+/* ---------- Modals ---------- */
+.backdrop{
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0,0,0,0.55);
+  z-index: 100;
+}
+.backdrop.show{ display:flex; }
+.modal{
+  width: min(780px, 100%);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 14px;
+}
+.modal h2{ margin: 4px 0 8px; }
+.modal .modalActions{ display:flex; gap: 10px; justify-content:flex-end; flex-wrap:wrap; margin-top: 12px; }
+
+.note{
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--panel2) 55%, transparent);
+}
+.modalGrid{ display:flex; flex-direction:column; gap:10px; }
+.helpLine{
+  display:flex;
+  justify-content:space-between;
+  gap: 10px;
+  flex-wrap:wrap;
+}
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="headerInner">
+    <div></div>
+
+    <!-- ✅ Center + more noticeable -->
+    <div class="brand">Intellift Forum</div>
+
+    <!-- ✅ Theme selector at upper right -->
+    <div class="themeWrap">
+      <span class="label">Theme</span>
+      <select class="field" id="themeSelector" onchange="changeTheme(this.value)">
+        <option value="dark">Dark Blue</option>
+        <option value="purple">Purple</option>
+        <option value="aurora" selected>Aurora</option>
+        <option value="ocean">Ocean</option>
+        <option value="forest">Forest</option>
+        <option value="sunset">Sunset</option>
+        <option value="rose">Rose</option>
+        <option value="coffee">Coffee</option>
+        <option value="paper">Paper</option>
+        <option value="mono">Mono</option>
+        <option value="neon">Neon</option>
+        <option value="cyber">Cyberpunk</option>
+        <option value="lavender">Lavender</option>
+        <option value="mint">Mint</option>
+        <option value="desert">Desert</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Controls -->
+  <div class="topbar">
+    <div class="left">
+      <!-- ✅ Click your name to change -->
+      <button class="nameBtn" id="nameBtn" onclick="changeName()">
+        <span class="nameDot"></span>
+        <span id="nameText">You</span>
+        <span 
+      </button>
+
+      <button class="btn-ghost" onclick="openRulesModal()">Rules</button>
+      <button class="btn-ghost" onclick="openReportsModal()">Reports <span class="kbd" id="reportCountBadge">0</span></button>
+    </div>
+
+    <div class="right">
+      <button class="btn" onclick="openCreatePostModal()">+ Create a post</button>
+
+      <input class="field" id="searchInput" placeholder="Search posts (title/content)..." style="min-width:240px;" oninput="render()" />
+      <select class="field" id="filterCategory" onchange="render()">
+        <option value="all">All categories</option>
+      </select>
+      <select class="field" id="sortPosts" onchange="render()">
+        <option value="new">Newest</option>
+        <option value="top">Top (votes)</option>
+        <option value="old">Oldest</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Posts -->
+  <div id="emptyState" style="display:none;">No posts found. Try clearing search/filter.</div>
+  <div id="posts"></div>
+
+</div>
+
+<!-- CREATE POST MODAL -->
+<div class="backdrop" id="createBackdrop" onclick="closeCreatePostModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h2>Create a post</h2>
+    <div class="helpLine tiny">
+      <span>Be respectful and school-friendly.</span>
+      <span class="kbd">Auto-censor: ON</span>
+    </div>
+
+    <div class="modalGrid" style="margin-top:12px;">
+      <!-- ✅ same UI field class -->
+      <input class="field" id="title" placeholder="Post title (make it clear!)" />
+      <select class="field" id="category">
+        <option value="General">General</option>
+        <option value="Announcements">Announcements</option>
+        <option value="Homework Help">Homework Help</option>
+        <option value="Reviewers/Notes">Reviewers/Notes</option>
+        <option value="ICT">ICT</option>
+        <option value="Math">Math</option>
+        <option value="Science">Science</option>
+        <option value="English">English</option>
+        <option value="Industrial Arts">Industrial Arts</option>
+        <option value="Clubs/Events">Clubs/Events</option>
+      </select>
+      <textarea class="field" id="content" placeholder="Write your post..." rows="4"></textarea>
+    </div>
+
+    <div class="modalActions">
+      <button class="btn-ghost" onclick="closeCreatePostModal()">Cancel</button>
+      <button class="btn" onclick="addPostFromModal()">Post</button>
+    </div>
+  </div>
+</div>
+
+<!-- REPORT MODAL -->
+<div class="backdrop" id="reportBackdrop" onclick="closeReportModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h2>Report content</h2>
+    <div class="tiny" id="reportSub">Tell us what’s wrong.</div>
+
+    <div style="margin-top:10px;">
+      <label class="label">Reason</label>
+      <select class="field" id="reportReason">
+        <option value="Profanity">Profanity</option>
+        <option value="Harassment">Harassment</option>
+        <option value="Hate/Discrimination">Hate/Discrimination</option>
+        <option value="Spam">Spam</option>
+        <option value="Personal info / Doxxing">Personal info / Doxxing</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <div style="margin-top:10px;">
+      <label class="label">Details (optional)</label>
+      <textarea class="field" id="reportDetails" rows="3" placeholder="Add a short note..."></textarea>
+    </div>
+
+    <div class="modalActions">
+      <button class="btn-ghost" onclick="closeReportModal()">Cancel</button>
+      <button class="btn-danger btn" onclick="submitReport()">Submit report</button>
+    </div>
+  </div>
+</div>
+
+<!-- REPORTS MODAL -->
+<div class="backdrop" id="reportsBackdrop" onclick="closeReportsModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h2>Reports</h2>
+    <div class="tiny">Stored locally (demo). In real apps, send to admin/moderators.</div>
+
+    <div id="reportsList" style="margin-top:12px; display:flex; flex-direction:column; gap:10px;"></div>
+
+    <div class="modalActions">
+      <button class="btn-ghost" onclick="clearReports()">Clear reports</button>
+      <button class="btn" onclick="closeReportsModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- RULES MODAL -->
+<div class="backdrop" id="rulesBackdrop" onclick="closeRulesModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h2>Forum rules</h2>
+
+    <div class="note">
+      <ul style="margin:8px 0 0 18px;">
+        <li>Be respectful. No harassment or hate.</li>
+        <li>No personal information (phone, address, IDs).</li>
+        <li>No cheating: don’t post exam answers.</li>
+        <li>Keep language school-friendly.</li>
+        <li>Use Report for harmful content.</li>
+      </ul>
+    </div>
+
+    <div class="modalActions">
+      <button class="btn" onclick="closeRulesModal()">Got it</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =========================================================
+  // STORAGE
+  // =========================================================
+  const LS_KEY_POSTS = "intellift_forum_posts_v1";
+  const LS_KEY_USER = "intellift_forum_user_v1";
+  const LS_KEY_THEME = "intellift_forum_theme_v1";
+  const LS_KEY_REPORTS = "intellift_forum_reports_v1";
+
+  // =========================================================
+  // PROFANITY FILTER (light demo)
+  // =========================================================
+  const badWords = [
+    "fuck","fucking","fucker","shit","bitch","asshole","bastard","cunt","dick","pussy","slut","whore",
+    "motherfucker","mf","bullshit","dumbass","jackass","retard",
+    "putangina","puta","punyeta","gago","tanga","tarantado","ulol","bwisit",
+    "leche","lintik","hayop","kingina","pota","pakshet"
+  ];
+
+  function normalizeText(s){
+    return (s || "")
+      .toLowerCase()
+      .replace(/[\u200B-\u200D\uFEFF]/g, "")
+      .replace(/[\.\,\!\?\-\_\*\~\(\)\[\]\{\}\'\"\:\;\|\\\/]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function containsProfanity(text){
+    const t = normalizeText(text);
+    for(const w of badWords){
+      const re = new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i");
+      if(re.test(t)) return true;
+    }
+    // spaced-out version catch
+    const compact = t.replace(/\s+/g,"");
+    for(const w of badWords){
+      if(w.length >= 4 && compact.includes(w)) return true;
+    }
+    return false;
+  }
+
+  function sanitize(text){
+    let out = text || "";
+    for(const w of badWords){
+      const re = new RegExp(w, "gi");
+      out = out.replace(re, "*".repeat(Math.min(8, w.length)));
+    }
+    return out;
+  }
+
+  // =========================================================
+  // DATA
+  // =========================================================
+  let posts = [];
+  let reports = [];
+  let you = null;
+  let reportContext = null; // { type, postId, commentId }
+
+  const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+  function load(){
+    try{ posts = JSON.parse(localStorage.getItem(LS_KEY_POSTS) || "[]"); }catch(e){ posts = []; }
+    try{ reports = JSON.parse(localStorage.getItem(LS_KEY_REPORTS) || "[]"); }catch(e){ reports = []; }
+
+    you = localStorage.getItem(LS_KEY_USER);
+    if(!you){
+      you = prompt("Choose a display name:", "Student") || "Student";
+      you = you.trim() || "Student";
+      localStorage.setItem(LS_KEY_USER, you);
+    }
+    syncNameUI();
+  }
+
+  function save(){ localStorage.setItem(LS_KEY_POSTS, JSON.stringify(posts)); }
+  function saveReports(){ localStorage.setItem(LS_KEY_REPORTS, JSON.stringify(reports)); }
+
+  function syncNameUI(){
+    document.getElementById("nameText").textContent = you;
+  }
+
+  function timeAgo(ts){
+    const d = new Date(ts);
+    const diff = Date.now() - d.getTime();
+    const mins = Math.floor(diff/60000);
+    if(mins < 1) return "just now";
+    if(mins < 60) return mins + "m ago";
+    const hrs = Math.floor(mins/60);
+    if(hrs < 24) return hrs + "h ago";
+    const days = Math.floor(hrs/24);
+    return days + "d ago";
+  }
+
+  function esc(str){
+    return (str || "")
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  function findPost(postId){ return posts.find(p => p.id === postId); }
+
+  function findComment(post, commentId){
+    const stack = [...(post.comments || [])];
+    while(stack.length){
+      const c = stack.shift();
+      if(c.id === commentId) return c;
+      if(c.replies?.length) stack.push(...c.replies);
+    }
+    return null;
+  }
+
+  function removeComment(post, commentId){
+    function helper(arr){
+      const idx = arr.findIndex(x => x.id === commentId);
+      if(idx !== -1){ arr.splice(idx,1); return true; }
+      for(const c of arr){
+        if(c.replies && helper(c.replies)) return true;
+      }
+      return false;
+    }
+    return helper(post.comments || []);
+  }
+
+  // =========================================================
+  // THEME
+  // =========================================================
+  function initTheme(){
+    const saved = localStorage.getItem(LS_KEY_THEME) || "aurora";
+    document.documentElement.setAttribute("data-theme", saved);
+    document.getElementById("themeSelector").value = saved;
+  }
+
+  function changeTheme(val){
+    document.documentElement.setAttribute("data-theme", val);
+    localStorage.setItem(LS_KEY_THEME, val);
+  }
+
+  // =========================================================
+  // NAME (click current name)
+  // =========================================================
+  function changeName(){
+    const next = prompt("Enter your new name:", you);
+    if(next === null) return;
+    const cleaned = (next || "").trim();
+    if(!cleaned) return alert("Name cannot be empty.");
+    you = cleaned;
+    localStorage.setItem(LS_KEY_USER, you);
+    syncNameUI();
+    render();
+  }
+
+  // =========================================================
+  // CREATE POST MODAL
+  // =========================================================
+  function openCreatePostModal(){
+    document.getElementById("createBackdrop").classList.add("show");
+    setTimeout(()=> document.getElementById("title")?.focus(), 0);
+  }
+
+  function closeCreatePostModal(e){
+    if(e && e.target && e.target.id !== "createBackdrop") return;
+    document.getElementById("createBackdrop").classList.remove("show");
+  }
+
+  function addPostFromModal(){
+    addPost();
+    // only close if post was created (validation passes)
+    // addPost alerts and returns without changes if invalid
+    closeCreatePostModal();
+  }
+
+  // ESC closes modals
+  document.addEventListener("keydown", (e)=>{
+    if(e.key === "Escape"){
+      document.getElementById("createBackdrop")?.classList.remove("show");
+      document.getElementById("reportBackdrop")?.classList.remove("show");
+      document.getElementById("reportsBackdrop")?.classList.remove("show");
+      document.getElementById("rulesBackdrop")?.classList.remove("show");
+    }
+  });
+
+  // =========================================================
+  // UI: CATEGORY FILTER OPTIONS
+  // =========================================================
+  function fillCategoryFilters(){
+    const set = new Set(posts.map(p => p.category));
+    const sel = document.getElementById("filterCategory");
+    const current = sel.value || "all";
+    sel.innerHTML = '<option value="all">All categories</option>' +
+      [...set].sort().map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+    sel.value = current;
+  }
+
+  // =========================================================
+  // POSTS
+  // =========================================================
+  function addPost(){
+    const titleEl = document.getElementById("title");
+    const contentEl = document.getElementById("content");
+    const catEl = document.getElementById("category");
+
+    let title = titleEl.value.trim();
+    let content = contentEl.value.trim();
+    const category = catEl.value;
+
+    if(!title || !content){
+      alert("Please add a title and content.");
+      return;
+    }
+
+    if(containsProfanity(title) || containsProfanity(content)){
+      title = sanitize(title);
+      content = sanitize(content);
+      alert("Profanity detected — it was censored automatically.");
+    }
+
+    const post = {
+      id: uid(),
+      title,
+      content,
+      category,
+      author: you,
+      createdAt: Date.now(),
+      votes: 0,
+      // ✅ one vote per username enforced via value -1/0/1
+      votedBy: {}, // { username: -1|0|1 }
+      comments: [],
+      collapsed: false
+    };
+
+    posts.unshift(post);
+    save();
+    fillCategoryFilters();
+
+    titleEl.value = "";
+    contentEl.value = "";
+    render();
+  }
+
+  // ✅ vote once per username (toggle)
+  function vote(postId, delta){
+    const p = findPost(postId);
+    if(!p) return;
+
+    const prev = p.votedBy[you] || 0;
+    let next = prev;
+
+    if(delta === 1) next = (prev === 1) ? 0 : 1;
+    else next = (prev === -1) ? 0 : -1;
+
+    p.votes += (next - prev);
+    p.votedBy[you] = next;
+
+    save();
+    render();
+  }
+
+  function toggleCollapse(postId){
+    const p = findPost(postId);
+    if(!p) return;
+    p.collapsed = !p.collapsed;
+    save();
+    render();
+  }
+
+  // ✅ delete whole post (only author)
+  function deletePost(postId){
+    const p = findPost(postId);
+    if(!p) return;
+
+    if(p.author !== you){
+      alert("You can only delete your own post.");
+      return;
+    }
+
+    if(!confirm("Delete this whole post? This cannot be undone.")) return;
+
+    posts = posts.filter(x => x.id !== postId);
+    save();
+    fillCategoryFilters();
+    render();
+  }
+
+  // =========================================================
+  // COMMENTS
+  // =========================================================
+  function addComment(postId, parentCommentId=null){
+    const inputId = parentCommentId ? `reply_${parentCommentId}` : `comment_${postId}`;
+    const input = document.getElementById(inputId);
+    if(!input) return;
+
+    let text = input.value.trim();
+    if(!text) return;
+
+    if(containsProfanity(text)){
+      text = sanitize(text);
+      alert("Profanity detected — it was censored automatically.");
+    }
+
+    const post = findPost(postId);
+    if(!post) return;
+
+    const comment = {
+      id: uid(),
+      author: you,
+      text,
+      createdAt: Date.now(),
+      editedAt: null,
+      votes: 0,
+      // ✅ one vote per username enforced via value -1/0/1
+      votedBy: {},
+      collapsed: false,
+
+      // ✅ reactions: ONE emoji per username (store user's emoji)
+      reactions: {},          // { "👍": 2, "❤️": 1, ... }
+      reactedBy: {},          // { "Juan": "👍" }   (one emoji only)
+      replies: []
+    };
+
+    if(!parentCommentId){
+      post.comments.push(comment);
+    }else{
+      const parent = findComment(post, parentCommentId);
+      if(!parent) return;
+      parent.replies.push(comment);
+      parent.collapsed = false;
+    }
+
+    input.value = "";
+    save();
+    render();
+  }
+
+  // ✅ vote comment once per username (toggle)
+  function voteComment(postId, commentId, delta){
+    const post = findPost(postId);
+    if(!post) return;
+    const c = findComment(post, commentId);
+    if(!c) return;
+
+    const prev = c.votedBy[you] || 0;
+    let next = prev;
+
+    if(delta === 1) next = (prev === 1) ? 0 : 1;
+    else next = (prev === -1) ? 0 : -1;
+
+    c.votes += (next - prev);
+    c.votedBy[you] = next;
+
+    save();
+    render();
+  }
+
+  function toggleCollapseComment(postId, commentId){
+    const post = findPost(postId);
+    if(!post) return;
+    const c = findComment(post, commentId);
+    if(!c) return;
+    c.collapsed = !c.collapsed;
+    save();
+    render();
+  }
+
+  function startEditComment(postId, commentId){
+    const post = findPost(postId);
+    if(!post) return;
+    const c = findComment(post, commentId);
+    if(!c) return;
+
+    if(c.author !== you){
+      alert("You can only edit your own comment.");
+      return;
+    }
+
+    const panel = document.getElementById(`edit_${commentId}`);
+    const box = document.getElementById(`editbox_${commentId}`);
+    if(!panel || !box) return;
+
+    box.value = c.text;
+    panel.style.display = "block";
+    box.focus();
+  }
+
+  function saveEditComment(postId, commentId){
+    const post = findPost(postId);
+    if(!post) return;
+    const c = findComment(post, commentId);
+    if(!c) return;
+
+    if(c.author !== you) return;
+
+    const panel = document.getElementById(`edit_${commentId}`);
+    const box = document.getElementById(`editbox_${commentId}`);
+    if(!panel || !box) return;
+
+    let newText = box.value.trim();
+    if(!newText){
+      alert("Comment cannot be empty.");
+      return;
+    }
+
+    if(containsProfanity(newText)){
+      newText = sanitize(newText);
+      alert("Profanity detected — it was censored automatically.");
+    }
+
+    c.text = newText;
+    c.editedAt = Date.now();
+    panel.style.display = "none";
+
+    save();
+    render();
+  }
+
+  function cancelEditComment(commentId){
+    const panel = document.getElementById(`edit_${commentId}`);
+    if(panel) panel.style.display = "none";
+  }
+
+  function deleteComment(postId, commentId){
+    const post = findPost(postId);
+    if(!post) return;
+    const c = findComment(post, commentId);
+    if(!c) return;
+
+    if(c.author !== you){
+      alert("You can only delete your own comment.");
+      return;
+    }
+
+    if(!confirm("Delete this comment?")) return;
+
+    removeComment(post, commentId);
+    save();
+    render();
+  }
+
+  // ✅ reactions: ONE emoji per username per comment
+  function reactEmoji(postId, commentId, emoji){
+    const post = findPost(postId);
+    if(!post) return;
+    const c = findComment(post, commentId);
+    if(!c) return;
+
+    c.reactions = c.reactions || {};
+    c.reactedBy = c.reactedBy || {};
+
+    const prevEmoji = c.reactedBy[you] || null;
+
+    if(prevEmoji === emoji){
+      // toggle off
+      c.reactedBy[you] = null;
+      c.reactions[emoji] = Math.max(0, (c.reactions[emoji] || 0) - 1);
+      if(c.reactions[emoji] === 0) delete c.reactions[emoji];
+    }else{
+      // remove previous emoji count if existed
+      if(prevEmoji){
+        c.reactions[prevEmoji] = Math.max(0, (c.reactions[prevEmoji] || 0) - 1);
+        if(c.reactions[prevEmoji] === 0) delete c.reactions[prevEmoji];
+      }
+      // add new emoji
+      c.reactedBy[you] = emoji;
+      c.reactions[emoji] = (c.reactions[emoji] || 0) + 1;
+    }
+
+    save();
+    render();
+  }
+
+  // =========================================================
+  // REPORTS
+  // =========================================================
+  function openReportModal(type, postId, commentId=null){
+    reportContext = { type, postId, commentId };
+    document.getElementById("reportDetails").value = "";
+    document.getElementById("reportReason").value = "Profanity";
+
+    const sub = document.getElementById("reportSub");
+    sub.textContent = (type === "post")
+      ? "Reporting a post. Choose a reason and add details if needed."
+      : "Reporting a comment. Choose a reason and add details if needed.";
+
+    document.getElementById("reportBackdrop").classList.add("show");
+  }
+
+  function closeReportModal(e){
+    if(e && e.target && e.target.id !== "reportBackdrop") return;
+    document.getElementById("reportBackdrop").classList.remove("show");
+    reportContext = null;
+  }
+
+  function submitReport(){
+    if(!reportContext) return;
+
+    const reason = document.getElementById("reportReason").value;
+    const details = document.getElementById("reportDetails").value.trim();
+
+    const entry = { id: uid(), reporter: you, createdAt: Date.now(), reason, details, ...reportContext };
+    reports.unshift(entry);
+    saveReports();
+    updateReportBadge();
+    closeReportModal();
+    alert("Report submitted (stored locally).");
+  }
+
+  function updateReportBadge(){
+    document.getElementById("reportCountBadge").textContent = String(reports.length);
+  }
+
+  function openReportsModal(){
+    renderReports();
+    document.getElementById("reportsBackdrop").classList.add("show");
+  }
+
+  function closeReportsModal(e){
+    if(e && e.target && e.target.id !== "reportsBackdrop") return;
+    document.getElementById("reportsBackdrop").classList.remove("show");
+  }
+
+  function clearReports(){
+    if(!confirm("Clear all reports?")) return;
+    reports = [];
+    saveReports();
+    updateReportBadge();
+    renderReports();
+  }
+
+  function renderReports(){
+    const wrap = document.getElementById("reportsList");
+    if(!reports.length){
+      wrap.innerHTML = '<div class="note">No reports yet.</div>';
+      return;
+    }
+    wrap.innerHTML = reports.map(r => {
+      const target = r.type === "post"
+        ? `Post: ${esc(r.postId)}`
+        : `Comment: ${esc(r.commentId)} (Post ${esc(r.postId)})`;
+      return `
+        <div class="note">
+          <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <div><b>${esc(r.reason)}</b> • <span class="tiny">${timeAgo(r.createdAt)}</span></div>
+            <div class="tiny">by ${esc(r.reporter)}</div>
+          </div>
+          <div class="tiny" style="margin-top:6px;">Target: ${target}</div>
+          ${r.details ? `<div style="margin-top:6px; white-space:pre-wrap;">${esc(r.details)}</div>` : ``}
+        </div>
+      `;
+    }).join("");
+  }
+
+  // =========================================================
+  // RULES MODAL
+  // =========================================================
+  function openRulesModal(){ document.getElementById("rulesBackdrop").classList.add("show"); }
+  function closeRulesModal(e){
+    if(e && e.target && e.target.id !== "rulesBackdrop") return;
+    document.getElementById("rulesBackdrop").classList.remove("show");
+  }
+
+  // =========================================================
+  // SORTING
+  // =========================================================
+  function sortComments(list, mode){
+    const arr = [...list];
+    if(mode === "top") arr.sort((a,b)=> (b.votes||0)-(a.votes||0) || (b.createdAt-a.createdAt));
+    else if(mode === "old") arr.sort((a,b)=> a.createdAt-b.createdAt);
+    else arr.sort((a,b)=> b.createdAt-a.createdAt);
+    return arr;
+  }
+
+  // =========================================================
+  // RENDER
+  // =========================================================
+  function render(){
+    const q = normalizeText(document.getElementById("searchInput").value);
+    const cat = document.getElementById("filterCategory").value;
+    const sortMode = document.getElementById("sortPosts").value;
+
+    let list = [...posts];
+
+    if(cat !== "all") list = list.filter(p => p.category === cat);
+    if(q) list = list.filter(p => normalizeText(p.title + " " + p.content).includes(q));
+
+    if(sortMode === "top") list.sort((a,b)=> (b.votes||0)-(a.votes||0) || (b.createdAt-a.createdAt));
+    else if(sortMode === "old") list.sort((a,b)=> a.createdAt-b.createdAt);
+    else list.sort((a,b)=> b.createdAt-a.createdAt);
+
+    const empty = document.getElementById("emptyState");
+    empty.style.display = list.length ? "none" : "block";
+
+    const wrap = document.getElementById("posts");
+    wrap.innerHTML = list.map(p => renderPost(p, sortMode)).join("");
+  }
+
+  function renderPost(p, commentSortMode){
+    const youVote = p.votedBy?.[you] || 0;
+    const collapseLabel = p.collapsed ? "Expand" : "Collapse";
+    const canDelete = (p.author === you);
+
+    const commentsHtml = p.collapsed ? "" : `
+      <div class="hr"></div>
+      <div class="row" style="justify-content:space-between;">
+        <div style="font-weight:950;">Comments</div>
+        <div class="tiny">${(p.comments || []).length} total</div>
+      </div>
+
+      <div class="split" style="margin-top:10px;">
+        <!-- ✅ comment input uses same .field -->
+        <input class="field" id="comment_${p.id}" placeholder="Write a comment..." />
+        <button class="btn" style="width:180px;" onclick="addComment('${p.id}')">Comment</button>
+      </div>
+
+      <div style="margin-top:10px;">
+        ${(p.comments || []).length
+          ? sortComments(p.comments || [], commentSortMode).map(c => renderComment(p.id, c, 0, commentSortMode)).join("")
+          : '<div class="tiny">No comments yet. Be the first!</div>'}
+      </div>
+    `;
+
+    return `
+      <div class="card post" id="post_${p.id}">
+        <div class="postHead">
+          <div>
+            <div class="postTitle">${esc(p.title)}</div>
+            <div class="meta">
+              <span class="pill">${esc(p.category)}</span>
+              &nbsp;•&nbsp; by <b>${esc(p.author)}</b>
+              &nbsp;•&nbsp; ${timeAgo(p.createdAt)}
+            </div>
+          </div>
+
+          <div class="postActions">
+            <div class="voteBox">
+              <button class="btn-ghost" onclick="vote('${p.id}', 1)">${youVote === 1 ? "▲ Upvoted" : "▲ Upvote"}</button>
+              <span class="pill">${p.votes || 0}</span>
+              <button class="btn-ghost" onclick="vote('${p.id}', -1)">${youVote === -1 ? "▼ Downvoted" : "▼ Downvote"}</button>
+            </div>
+
+            <button class="btn-ghost" onclick="toggleCollapse('${p.id}')">${collapseLabel}</button>
+            <button class="btn-ghost" onclick="openReportModal('post','${p.id}')">Report</button>
+            ${canDelete ? `<button class="btn-danger btn" onclick="deletePost('${p.id}')">Delete post</button>` : ``}
+          </div>
+        </div>
+
+        <div style="margin-top:10px; white-space:pre-wrap;">${esc(p.content)}</div>
+
+        ${commentsHtml}
+      </div>
+    `;
+  }
+
+  function renderComment(postId, c, depth, commentSortMode){
+    const youVote = c.votedBy?.[you] || 0;
+    const indentClass = depth > 0 ? "indent" : "";
+    const collapseLabel = c.collapsed ? "Expand" : "Collapse";
+    const canEdit = (c.author === you);
+
+    const emojiList = ["👍","❤️","😂","😮","😢","😡"];
+    const myEmoji = c.reactedBy?.[you] || null;
+
+    const emojiHtml = c.collapsed ? "" : `
+      <div class="emojiBar">
+        ${emojiList.map(e=>{
+          const count = c.reactions?.[e] || 0;
+          const active = (myEmoji === e) ? "active" : "";
+          return `<button class="emojiBtn ${active}" onclick="reactEmoji('${postId}','${c.id}','${e}')">${e} ${count ? count : ""}</button>`;
+        }).join("")}
+      </div>
+    `;
+
+    const replyBox = c.collapsed ? "" : `
+      <div class="split" style="margin-top:10px;">
+        <input class="field" id="reply_${c.id}" placeholder="Reply..." />
+        <button class="btn" style="width:180px;" onclick="addComment('${postId}','${c.id}')">Reply</button>
+      </div>
+    `;
+
+    const editPanel = `
+      <div id="edit_${c.id}" style="display:none; margin-top:10px;">
+        <textarea class="field" id="editbox_${c.id}" rows="3"></textarea>
+        <div class="row" style="justify-content:flex-end; margin-top:8px;">
+          <button class="btn-ghost" onclick="cancelEditComment('${c.id}')">Cancel</button>
+          <button class="btn" onclick="saveEditComment('${postId}','${c.id}')">Save</button>
+        </div>
+      </div>
+    `;
+
+    const replies = (c.replies || []);
+    const repliesHtml = c.collapsed ? "" : (replies.length
+      ? `<div style="margin-top:10px;">
+          ${sortComments(replies, commentSortMode).map(r => renderComment(postId, r, depth+1, commentSortMode)).join("")}
+        </div>`
+      : ""
+    );
+
+    return `
+      <div class="comment ${indentClass}">
+        <div class="cHead">
+          <div>
+            <b>${esc(c.author)}</b>
+            <span class="tiny"> • ${timeAgo(c.createdAt)}${c.editedAt ? " (edited)" : ""}</span>
+          </div>
+
+          <div class="row">
+            <button class="btn-ghost" onclick="voteComment('${postId}','${c.id}', 1)">${youVote === 1 ? "▲ Upvoted" : "▲ Upvote"}</button>
+            <span class="pill">${c.votes || 0}</span>
+            <button class="btn-ghost" onclick="voteComment('${postId}','${c.id}', -1)">${youVote === -1 ? "▼ Downvoted" : "▼ Downvote"}</button>
+
+            <button class="btn-ghost" onclick="toggleCollapseComment('${postId}','${c.id}')">${collapseLabel}</button>
+            <button class="btn-ghost" onclick="openReportModal('comment','${postId}','${c.id}')">Report</button>
+
+            ${canEdit ? `<button class="btn-ghost" onclick="startEditComment('${postId}','${c.id}')">Edit</button>` : ``}
+            ${canEdit ? `<button class="btn-ghost" onclick="deleteComment('${postId}','${c.id}')">Delete</button>` : ``}
+          </div>
+        </div>
+
+        ${c.collapsed ? "" : `<div class="cBody">${esc(c.text)}</div>`}
+        ${emojiHtml}
+        ${editPanel}
+        ${replyBox}
+        ${repliesHtml}
+      </div>
+    `;
+  }
+
+  // =========================================================
+  // NORMALIZE EXISTING
+  // =========================================================
+  function normalizeAll(){
+    posts.forEach(p=>{
+      p.votes = p.votes || 0;
+      p.votedBy = p.votedBy || {};
+      p.comments = p.comments || [];
+      if(typeof p.collapsed !== "boolean") p.collapsed = false;
+
+      function normComment(c){
+        c.votes = c.votes || 0;
+        c.votedBy = c.votedBy || {};
+        c.replies = c.replies || [];
+        c.reactions = c.reactions || {};
+        c.reactedBy = c.reactedBy || {};
+        if(typeof c.collapsed !== "boolean") c.collapsed = false;
+        c.replies.forEach(normComment);
+      }
+      p.comments.forEach(normComment);
+    });
+    save();
+  }
+
+  // =========================================================
+  // MODALS: rules/reports
+  // =========================================================
+  function openReportsModal(){
+    renderReports();
+    document.getElementById("reportsBackdrop").classList.add("show");
+  }
+  function closeReportsModal(e){
+    if(e && e.target && e.target.id !== "reportsBackdrop") return;
+    document.getElementById("reportsBackdrop").classList.remove("show");
+  }
+  function openRulesModal(){ document.getElementById("rulesBackdrop").classList.add("show"); }
+  function closeRulesModal(e){
+    if(e && e.target && e.target.id !== "rulesBackdrop") return;
+    document.getElementById("rulesBackdrop").classList.remove("show");
+  }
+
+  // =========================================================
+  // INIT
+  // =========================================================
+  load();
+  normalizeAll();
+  fillCategoryFilters();
+  initTheme();
+  updateReportBadge();
+  render();
+</script>
+</body>
+</html>

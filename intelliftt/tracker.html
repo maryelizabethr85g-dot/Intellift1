@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Student Planner</title>
+
+<style>
+/* =========================
+   THEME VARIABLES
+   ========================= */
+:root{
+  --bg:#f4f4f4;
+  --text:#111827;
+  --muted:#6b7280;
+
+  --card:#ffffff;
+  --border:#e5e7eb;
+  --line: rgba(17,24,39,.12);
+  --shadow:0 10px 28px rgba(0,0,0,.10);
+
+  --accent:#2f80ed;
+  --accentText:#ffffff;
+
+  --danger:#ef4444;
+  --dangerText:#ffffff;
+
+  --warn:#fbbf24;
+  --warnText:#111827;
+
+  --ok:#10b981;
+  --okText:#ffffff;
+
+  --edit:#8b5cf6;
+  --editText:#ffffff;
+
+  --save:#111827;
+  --saveText:#ffffff;
+
+  --cancel:#6b7280;
+  --cancelText:#ffffff;
+
+  --inputBg:#ffffff;
+  --inputText:#111827;
+  --inputBorder:#d1d5db;
+  --focus: rgba(47,128,237,.30);
+
+  --statusNewBg:#eef2ff;
+  --statusProgBg:#dbeafe;
+  --statusDoneBg:#dcfce7;
+
+  --overdueRow:#fee2e2;
+  --completedRow:#dcfce7;
+
+  --chipBorder: rgba(0,0,0,.16);
+}
+
+/* =========================
+   THEME PRESETS
+   ========================= */
+html[data-theme="dark"]{
+  --bg:#0f1720; --text:#e5e7eb; --muted:#9ca3af;
+  --card:#111827; --border:rgba(255,255,255,.10); --line:rgba(255,255,255,.10);
+  --shadow:0 16px 40px rgba(0,0,0,.40);
+  --accent:#2563eb; --danger:#ef4444; --warn:#fbbf24; --ok:#10b981; --edit:#8b5cf6;
+  --save:#0b1220; --cancel:#475569;
+  --inputBg:#0b1220; --inputText:#e5e7eb; --inputBorder:rgba(255,255,255,.12);
+  --focus: rgba(37,99,235,.40);
+  --statusNewBg:rgba(148,163,184,.16);
+  --statusProgBg:rgba(96,165,250,.18);
+  --statusDoneBg:rgba(16,185,129,.16);
+  --overdueRow:rgba(239,68,68,.18);
+  --completedRow:rgba(16,185,129,.14);
+  --chipBorder: rgba(255,255,255,.18);
+}
+html[data-theme="purple"]{
+  --bg:#120b24; --text:#f5f3ff; --muted:#c4b5fd;
+  --card:#1f1638; --border:rgba(255,255,255,.10); --line:rgba(255,255,255,.10);
+  --shadow:0 16px 40px rgba(0,0,0,.40);
+  --accent:#a855f7; --danger:#fb7185; --warn:#fbbf24; --ok:#34d399; --edit:#c084fc;
+  --save:#0f0a1d; --cancel:#7c3aed;
+  --inputBg:#130c28; --inputText:#f5f3ff; --inputBorder:rgba(255,255,255,.12);
+  --focus: rgba(168,85,247,.40);
+  --statusNewBg:rgba(196,181,253,.16);
+  --statusProgBg:rgba(168,85,247,.18);
+  --statusDoneBg:rgba(52,211,153,.14);
+  --overdueRow:rgba(251,113,133,.16);
+  --completedRow:rgba(52,211,153,.12);
+  --chipBorder: rgba(255,255,255,.18);
+}
+html[data-theme="aurora"]{
+  --bg:#071a1b; --text:#e6fffb; --muted:#99f6e4;
+  --card:rgba(8,28,31,.92); --border:rgba(255,255,255,.10); --line:rgba(255,255,255,.10);
+  --shadow:0 18px 55px rgba(0,0,0,.45);
+  --accent:#22c55e; --danger:#ef4444; --warn:#fbbf24; --ok:#14b8a6; --edit:#60a5fa;
+  --save:#062226; --cancel:#0ea5a4;
+  --inputBg:rgba(6,34,38,.85); --inputText:#e6fffb; --inputBorder:rgba(255,255,255,.12);
+  --focus: rgba(20,184,166,.45);
+  --statusNewBg:rgba(153,246,228,.14);
+  --statusProgBg:rgba(96,165,250,.16);
+  --statusDoneBg:rgba(34,197,94,.14);
+  --overdueRow:rgba(239,68,68,.16);
+  --completedRow:rgba(34,197,94,.12);
+  --chipBorder: rgba(255,255,255,.18);
+}
+html[data-theme="ocean"]{
+  --bg:#041b2d; --text:#e0f2fe; --muted:#7dd3fc;
+  --card:#06263f; --border:rgba(255,255,255,.10); --line:rgba(255,255,255,.10);
+  --shadow:0 18px 55px rgba(0,0,0,.45);
+  --accent:#0ea5e9; --danger:#fb7185; --warn:#fbbf24; --ok:#22c55e; --edit:#38bdf8;
+  --save:#031423; --cancel:#0284c7;
+  --inputBg:#041b2d; --inputText:#e0f2fe; --inputBorder:rgba(255,255,255,.12);
+  --focus: rgba(14,165,233,.45);
+  --statusNewBg:rgba(125,211,252,.14);
+  --statusProgBg:rgba(14,165,233,.16);
+  --statusDoneBg:rgba(34,197,94,.12);
+  --overdueRow:rgba(251,113,133,.16);
+  --completedRow:rgba(34,197,94,.10);
+  --chipBorder: rgba(255,255,255,.18);
+}
+html[data-theme="forest"]{
+  --bg:#071a10; --text:#ecfdf5; --muted:#86efac;
+  --card:#0b2a18; --border:rgba(255,255,255,.10); --line:rgba(255,255,255,.10);
+  --shadow:0 18px 55px rgba(0,0,0,.45);
+  --accent:#22c55e; --danger:#fb7185; --warn:#fbbf24; --ok:#10b981; --edit:#34d399;
+  --save:#04110a; --cancel:#16a34a;
+  --inputBg:#071a10; --inputText:#ecfdf5; --inputBorder:rgba(255,255,255,.12);
+  --focus: rgba(34,197,94,.45);
+  --statusNewBg:rgba(134,239,172,.14);
+  --statusProgBg:rgba(34,197,94,.16);
+  --statusDoneBg:rgba(16,185,129,.14);
+  --overdueRow:rgba(251,113,133,.14);
+  --completedRow:rgba(16,185,129,.10);
+  --chipBorder: rgba(255,255,255,.18);
+}
+html[data-theme="sunset"]{
+  --bg:#1b0a0a; --text:#fff7ed; --muted:#fdba74;
+  --card:#2a1212; --border:rgba(255,255,255,.10); --line:rgba(255,255,255,.10);
+  --shadow:0 18px 55px rgba(0,0,0,.45);
+  --accent:#f97316; --danger:#ef4444; --warn:#fbbf24; --ok:#22c55e; --edit:#fb7185;
+  --save:#120606; --cancel:#ea580c;
+  --inputBg:#1b0a0a; --inputText:#fff7ed; --inputBorder:rgba(255,255,255,.12);
+  --focus: rgba(249,115,22,.45);
+  --statusNewBg:rgba(253,186,116,.14);
+  --statusProgBg:rgba(249,115,22,.16);
+  --statusDoneBg:rgba(34,197,94,.10);
+  --overdueRow:rgba(239,68,68,.16);
+  --completedRow:rgba(34,197,94,.10);
+  --chipBorder: rgba(255,255,255,.18);
+}
+html[data-theme="rose"]{
+  --bg:#2a0b16; --text:#fff1f2; --muted:#fda4af;
+  --card:#3a1020; --border:rgba(255,255,255,.10); --line:rgba(255,255,255,.10);
+  --shadow:0 18px 55px rgba(0,0,0,.45);
+  --accent:#fb7185; --danger:#ef4444; --warn:#fbbf24; --ok:#34d399; --edit:#f472b6;
+  --save:#1f0810; --cancel:#be123c;
+  --inputBg:#2a0b16; --inputText:#fff1f2; --inputBorder:rgba(255,255,255,.12);
+  --focus: rgba(251,113,133,.45);
+  --statusNewBg:rgba(253,164,175,.14);
+  --statusProgBg:rgba(251,113,133,.16);
+  --statusDoneBg:rgba(52,211,153,.10);
+  --overdueRow:rgba(239,68,68,.14);
+  --completedRow:rgba(52,211,153,.10);
+  --chipBorder: rgba(255,255,255,.18);
+}
+html[data-theme="coffee"]{
+  --bg:#120b08; --text:#fef3c7; --muted:#fcd34d;
+  --card:#1c120e; --border:rgba(255,255,255,.10); --line:rgba(255,255,255,.10);
+  --shadow:0 18px 55px rgba(0,0,0,.45);
+  --accent:#d97706; --danger:#ef4444; --warn:#fbbf24; --ok:#22c55e; --edit:#a78bfa;
+  --save:#0b0705; --cancel:#92400e;
+  --inputBg:#120b08; --inputText:#fef3c7; --inputBorder:rgba(255,255,255,.12);
+  --focus: rgba(217,119,6,.45);
+  --statusNewBg:rgba(252,211,77,.14);
+  --statusProgBg:rgba(217,119,6,.16);
+  --statusDoneBg:rgba(34,197,94,.10);
+  --overdueRow:rgba(239,68,68,.14);
+  --completedRow:rgba(34,197,94,.10);
+  --chipBorder: rgba(255,255,255,.18);
+}
+html[data-theme="paper"]{
+  --bg:#f8f5ef; --text:#1f2937; --muted:#6b7280;
+  --card:#ffffff; --border:#e5e7eb; --line:rgba(17,24,39,.12);
+  --shadow:0 10px 25px rgba(17,24,39,.10);
+  --accent:#2563eb; --danger:#dc2626; --warn:#f59e0b; --ok:#16a34a; --edit:#7c3aed;
+  --save:#111827; --cancel:#6b7280;
+  --inputBg:#ffffff; --inputText:#111827; --inputBorder:#d1d5db;
+  --focus: rgba(37,99,235,.28);
+  --statusNewBg:#f3f4f6; --statusProgBg:#dbeafe; --statusDoneBg:#dcfce7;
+  --overdueRow:#fee2e2; --completedRow:#dcfce7;
+  --chipBorder: rgba(17,24,39,.18);
+}
+html[data-theme="mono"]{
+  --bg:#0b0b0b; --text:#f9fafb; --muted:#a3a3a3;
+  --card:#111111; --border:rgba(255,255,255,.10); --line:rgba(255,255,255,.10);
+  --shadow:0 18px 55px rgba(0,0,0,.55);
+  --accent:#ffffff; --accentText:#000000;
+  --danger:#ef4444; --warn:#fbbf24; --ok:#22c55e; --edit:#d4d4d4; --editText:#000000;
+  --save:#ffffff; --saveText:#000000; --cancel:#404040;
+  --inputBg:#0b0b0b; --inputText:#f9fafb; --inputBorder:rgba(255,255,255,.12);
+  --focus: rgba(255,255,255,.22);
+  --statusNewBg:rgba(255,255,255,.10);
+  --statusProgBg:rgba(255,255,255,.14);
+  --statusDoneBg:rgba(34,197,94,.14);
+  --overdueRow:rgba(239,68,68,.18);
+  --completedRow:rgba(34,197,94,.10);
+  --chipBorder: rgba(255,255,255,.18);
+}
+html[data-theme="neon"]{
+  --bg:#04010a; --text:#e9d5ff; --muted:#a78bfa;
+  --card:#0b0620; --border:rgba(255,255,255,.12); --line:rgba(255,255,255,.12);
+  --shadow:0 22px 70px rgba(0,0,0,.60);
+  --accent:#22d3ee; --danger:#fb7185; --warn:#fbbf24; --ok:#34d399; --edit:#f472b6;
+  --save:#02010a; --cancel:#7c3aed;
+  --inputBg:#060214; --inputText:#e9d5ff; --inputBorder:rgba(255,255,255,.14);
+  --focus: rgba(34,211,238,.40);
+  --statusNewBg:rgba(167,139,250,.12);
+  --statusProgBg:rgba(34,211,238,.12);
+  --statusDoneBg:rgba(52,211,153,.12);
+  --overdueRow:rgba(251,113,133,.14);
+  --completedRow:rgba(52,211,153,.10);
+  --chipBorder: rgba(255,255,255,.20);
+}
+html[data-theme="cyber"]{
+  --bg:#05070f; --text:#e5e7eb; --muted:#93c5fd;
+  --card:#0a1020; --border:rgba(0,255,255,.18); --line:rgba(0,255,255,.18);
+  --shadow:0 22px 70px rgba(0,0,0,.60);
+  --accent:#00e5ff; --accentText:#001018;
+  --danger:#ff3b81; --warn:#fbbf24; --ok:#7cfc00; --edit:#a78bfa;
+  --save:#02040a; --cancel:#2563eb;
+  --inputBg:#05070f; --inputText:#e5e7eb; --inputBorder:rgba(0,255,255,.22);
+  --focus: rgba(0,229,255,.36);
+  --statusNewBg:rgba(147,197,253,.10);
+  --statusProgBg:rgba(0,229,255,.10);
+  --statusDoneBg:rgba(124,252,0,.10);
+  --overdueRow:rgba(255,59,129,.12);
+  --completedRow:rgba(124,252,0,.08);
+  --chipBorder: rgba(0,255,255,.26);
+}
+html[data-theme="lavender"]{
+  --bg:#0f1024; --text:#f5f3ff; --muted:#ddd6fe;
+  --card:#17183a; --border:rgba(255,255,255,.10); --line:rgba(255,255,255,.10);
+  --shadow:0 18px 55px rgba(0,0,0,.45);
+  --accent:#a78bfa; --danger:#fb7185; --warn:#fbbf24; --ok:#34d399; --edit:#c4b5fd;
+  --save:#0b0c1d; --cancel:#7c3aed;
+  --inputBg:#0f1024; --inputText:#f5f3ff; --inputBorder:rgba(255,255,255,.12);
+  --focus: rgba(167,139,250,.40);
+  --statusNewBg:rgba(221,214,254,.12);
+  --statusProgBg:rgba(167,139,250,.14);
+  --statusDoneBg:rgba(52,211,153,.10);
+  --overdueRow:rgba(251,113,133,.12);
+  --completedRow:rgba(52,211,153,.08);
+  --chipBorder: rgba(255,255,255,.18);
+}
+html[data-theme="mint"]{
+  --bg:#061a16; --text:#ecfeff; --muted:#99f6e4;
+  --card:#0a2a23; --border:rgba(255,255,255,.10); --line:rgba(255,255,255,.10);
+  --shadow:0 18px 55px rgba(0,0,0,.45);
+  --accent:#2dd4bf; --danger:#fb7185; --warn:#fbbf24; --ok:#22c55e; --edit:#60a5fa;
+  --save:#04110f; --cancel:#14b8a6;
+  --inputBg:#061a16; --inputText:#ecfeff; --inputBorder:rgba(255,255,255,.12);
+  --focus: rgba(45,212,191,.40);
+  --statusNewBg:rgba(153,246,228,.12);
+  --statusProgBg:rgba(45,212,191,.14);
+  --statusDoneBg:rgba(34,197,94,.10);
+  --overdueRow:rgba(251,113,133,.12);
+  --completedRow:rgba(34,197,94,.08);
+  --chipBorder: rgba(255,255,255,.18);
+}
+html[data-theme="desert"]{
+  --bg:#1a1207; --text:#fff7ed; --muted:#fed7aa;
+  --card:#251a0b; --border:rgba(255,255,255,.10); --line:rgba(255,255,255,.10);
+  --shadow:0 18px 55px rgba(0,0,0,.45);
+  --accent:#f59e0b; --danger:#ef4444; --warn:#fbbf24; --ok:#22c55e; --edit:#fb7185;
+  --save:#0f0a04; --cancel:#d97706;
+  --inputBg:#1a1207; --inputText:#fff7ed; --inputBorder:rgba(255,255,255,.12);
+  --focus: rgba(245,158,11,.40);
+  --statusNewBg:rgba(254,215,170,.12);
+  --statusProgBg:rgba(245,158,11,.14);
+  --statusDoneBg:rgba(34,197,94,.08);
+  --overdueRow:rgba(239,68,68,.12);
+  --completedRow:rgba(34,197,94,.08);
+  --chipBorder: rgba(255,255,255,.18);
+}
+
+/* =========================
+   BASE LAYOUT
+   ========================= */
+*{ box-sizing:border-box; }
+body{
+  margin:0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding: 22px;
+}
+.container{
+  width: min(1400px, 96vw);
+  margin: 0 auto;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+/* Header */
+.header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.header h1{
+  margin:0;
+  font-size: 22px;
+  letter-spacing: .2px;
+  white-space: nowrap;
+}
+.header-right{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+#themeSelector{ width: 210px; }
+
+/* Buttons */
+button{
+  padding: 10px 12px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 800;
+  transition: transform .06s ease, filter .2s ease;
+}
+button:active{ transform: translateY(1px); }
+button:hover{ filter: brightness(1.05); }
+.add-btn{ background:var(--accent); color:var(--accentText); }
+.delete-btn{ background:var(--danger); color:var(--dangerText); }
+.snooze-btn{ background:var(--warn); color:var(--warnText); }
+.stop-btn{ background:var(--ok); color:var(--okText); }
+.edit-btn{ background:var(--edit); color:var(--editText); }
+.save-btn{ background:var(--save); color:var(--saveText); }
+.cancel-btn{ background:var(--cancel); color:var(--cancelText); }
+.ghost-btn{
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+/* Toolbar */
+.toolbar{
+  display:grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 12px;
+  align-items:end;
+  margin-top: 6px;
+  margin-bottom: 10px;
+}
+.search-wrap{ display:grid; gap:6px; }
+.toolbar small{ color: var(--muted); }
+
+/* Table */
+.table-wrap{
+  margin-top: 12px;
+  overflow:auto;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+}
+table{
+  width:100%;
+  border-collapse: collapse;
+  min-width: 1050px;
+  background: var(--card);
+}
+th, td{
+  padding: 12px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+th{
+  text-align:left;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+tbody tr:last-child td{ border-bottom:none; }
+
+/* Inputs */
+input, select{
+  padding: 10px 10px;
+  border: 1px solid var(--inputBorder);
+  background: var(--inputBg);
+  color: var(--inputText);
+  outline:none;
+  border-radius: 10px;
+  width: 100%;
+}
+input:focus, select:focus{
+  box-shadow: 0 0 0 3px var(--focus);
+  border-color: transparent;
+}
+
+/* Status pill */
+.status{
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  border: 1px solid rgba(0,0,0,.08);
+}
+html[data-theme="dark"] .status,
+html[data-theme="purple"] .status,
+html[data-theme="aurora"] .status,
+html[data-theme="ocean"] .status,
+html[data-theme="forest"] .status,
+html[data-theme="sunset"] .status,
+html[data-theme="rose"] .status,
+html[data-theme="coffee"] .status,
+html[data-theme="mono"] .status,
+html[data-theme="neon"] .status,
+html[data-theme="cyber"] .status,
+html[data-theme="lavender"] .status,
+html[data-theme="mint"] .status,
+html[data-theme="desert"] .status{
+  border: 1px solid rgba(255,255,255,.10);
+}
+.new{ background: var(--statusNewBg); }
+.progress{ background: var(--statusProgBg); }
+.completed{ background: var(--statusDoneBg); }
+
+/* Row highlights */
+.overdue{ background: var(--overdueRow) !important; }
+.completed-row{ background: var(--completedRow) !important; }
+
+/* Color indicator */
+.task-row{ border-left: 10px solid transparent; }
+.chip{
+  width: 14px;
+  height: 14px;
+  border-radius: 6px;
+  border: 1px solid var(--chipBorder);
+  display:inline-block;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+
+/* Actions */
+.actions{
+  display:flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.actions button{
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+.inline-grid{ display:grid; gap:8px; }
+.due-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:8px; }
+input[type="color"]{
+  padding:0;
+  height: 38px;
+  border-radius: 10px;
+}
+
+/* =========================
+   ADD TASK MODAL
+   ========================= */
+.modal-backdrop{
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 9999;
+}
+.modal-backdrop.show{ display:flex; }
+
+.modal{
+  width: min(980px, 98vw);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 22px 70px rgba(0,0,0,.45);
+  overflow: hidden;
+}
+.modal-header{
+  display:flex;
+  align-items:center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-header h2{
+  margin:0;
+  font-size: 16px;
+  letter-spacing: .2px;
+}
+.modal-body{
+  padding: 14px 16px 16px;
+}
+.modal-actions{
+  display:flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+}
+.modal-grid{
+  display:grid;
+  grid-template-columns: 2.2fr 1.4fr 1fr 1.4fr 1fr 1fr 1fr; /* LANDSCAPE inside modal */
+  gap: 12px;
+}
+.modal-hint{
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Modal stacks only on small */
+@media (max-width: 780px){
+  body{ padding: 14px; }
+  .header{ flex-direction: column; align-items: stretch; }
+  .header-right{ justify-content: space-between; }
+  #themeSelector{ width: 100%; }
+  .toolbar{ grid-template-columns: 1fr; }
+  table{ min-width: 720px; }
+  .modal-grid{ grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <div class="header">
+    <h1>Student Planner</h1>
+    <div class="header-right">
+      <select id="themeSelector" onchange="changeTheme(this.value)">
+        <option value="dark">Dark Blue</option>
+        <option value="purple">Purple</option>
+        <option value="aurora" selected>Aurora</option>
+        <option value="ocean">Ocean</option>
+        <option value="forest">Forest</option>
+        <option value="sunset">Sunset</option>
+        <option value="rose">Rose</option>
+        <option value="coffee">Coffee</option>
+        <option value="paper">Paper</option>
+        <option value="mono">Mono</option>
+        <option value="neon">Neon</option>
+        <option value="cyber">Cyberpunk</option>
+        <option value="lavender">Lavender</option>
+        <option value="mint">Mint</option>
+        <option value="desert">Desert</option>
+      </select>
+
+      <!-- This now OPENS the add-task modal -->
+      <button class="add-btn" onclick="openAddModal()">Add Task</button>
+    </div>
+  </div>
+
+  <!-- Search + Filter + Sort -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <input id="searchInput" placeholder="Search tasks..." oninput="render()">
+      <small id="resultCount"></small>
+    </div>
+
+    <select id="typeFilter" onchange="render()">
+      <option value="All">All Categories</option>
+      <option value="Assignment">Assignment</option>
+      <option value="Project">Project</option>
+      <option value="Seatwork">Seatwork</option>
+      <option value="Quiz">Quiz</option>
+      <option value="Exam">Exam</option>
+      <option value="Activity">Activity</option>
+      <option value="Presentation">Presentation</option>
+    </select>
+
+    <select id="sortBy" onchange="render()">
+      <option value="due_asc">Sort: Due (earliest)</option>
+      <option value="due_desc">Sort: Due (latest)</option>
+      <option value="name_asc">Sort: Name (A–Z)</option>
+      <option value="name_desc">Sort: Name (Z–A)</option>
+      <option value="status_asc">Sort: Status (New → Completed)</option>
+      <option value="status_desc">Sort: Status (Completed → New)</option>
+    </select>
+  </div>
+
+  <!-- TASK LIST ONLY (no inline add form anymore) -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Assigned</th>
+          <th>Status</th>
+          <th>Type</th>
+          <th>Due/Deadline</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="issueTable"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- =========================
+     ADD TASK MODAL (hidden)
+     ========================= -->
+<div class="modal-backdrop" id="addModal" role="dialog" aria-modal="true" aria-hidden="true" onclick="backdropClose(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Add a new task</h2>
+      <button class="ghost-btn" onclick="closeAddModal()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="modal-grid">
+        <input id="name" placeholder="Task Name">
+        <input id="assignee" placeholder="Assigned To">
+
+        <select id="status">
+          <option value="New">New</option>
+          <option value="In progress">In progress</option>
+          <option value="Completed">Completed</option>
+        </select>
+
+        <select id="type">
+          <option value="Assignment">Assignment</option>
+          <option value="Project">Project</option>
+          <option value="Seatwork">Seatwork</option>
+          <option value="Quiz">Quiz</option>
+          <option value="Exam">Exam</option>
+          <option value="Activity">Activity</option>
+          <option value="Presentation">Presentation</option>
+        </select>
+
+        <input type="date" id="alarmDate">
+        <input type="time" id="alarmTime">
+
+        <select id="ringtone">
+          <option value="beep">Beep</option>
+          <option value="bell">Bell</option>
+          <option value="chime">Chime</option>
+        </select>
+      </div>
+      <div class="modal-hint">Tip: Set both date and time to enable reminders.</div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="cancel-btn" onclick="closeAddModal()">Cancel</button>
+      <!-- THIS creates the task, then auto closes -->
+      <button class="add-btn" onclick="addIssueFromModal()">Add Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- Audio -->
+<audio id="beepSound" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" volume="1"></audio>
+<audio id="bellSound" src="https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg" volume="1"></audio>
+<audio id="chimeSound" src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg" volume="1"></audio>
+
+<script>
+let issues = JSON.parse(localStorage.getItem("issues")) || [];
+let currentAlarms = {};
+let editingIndex = null;
+
+/* THEME */
+const THEME_KEY = "plannerTheme";
+function applyTheme(theme){ document.documentElement.setAttribute("data-theme", theme); }
+function changeTheme(theme){
+  applyTheme(theme);
+  localStorage.setItem(THEME_KEY, theme);
+}
+(function initTheme(){
+  const saved = localStorage.getItem(THEME_KEY) || "aurora";
+  const selector = document.getElementById("themeSelector");
+  if(selector) selector.value = saved;
+  applyTheme(saved);
+})();
+
+function saveData(){ localStorage.setItem("issues", JSON.stringify(issues)); }
+
+/* =========================
+   ADD MODAL CONTROLS
+   ========================= */
+function openAddModal(){
+  const modal = document.getElementById("addModal");
+  modal.classList.add("show");
+  modal.setAttribute("aria-hidden","false");
+  clearAddForm();
+  // focus first field
+  setTimeout(() => document.getElementById("name").focus(), 0);
+}
+function closeAddModal(){
+  const modal = document.getElementById("addModal");
+  modal.classList.remove("show");
+  modal.setAttribute("aria-hidden","true");
+}
+function backdropClose(e){
+  // click outside modal closes it
+  if(e.target && e.target.id === "addModal") closeAddModal();
+}
+// ESC closes modal
+document.addEventListener("keydown", (e) => {
+  const modal = document.getElementById("addModal");
+  if(e.key === "Escape" && modal.classList.contains("show")) closeAddModal();
+});
+
+function getAlarmDateTimeFromInputs(dateId, timeId){
+  const date = document.getElementById(dateId).value;
+  const time = document.getElementById(timeId).value;
+  if(!date || !time) return null;
+  return new Date(date + "T" + time).toISOString();
+}
+
+function isoToLocalInputs(iso){
+  if(!iso) return { date:"", time:"" };
+  const d = new Date(iso);
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth()+1).padStart(2,"0");
+  const dd = String(d.getDate()).padStart(2,"0");
+  const hh = String(d.getHours()).padStart(2,"0");
+  const min = String(d.getMinutes()).padStart(2,"0");
+  return { date:`${yyyy}-${mm}-${dd}`, time:`${hh}:${min}` };
+}
+
+/* Alarm */
+function playAlarm(ringtoneId, index){
+  const sound = document.getElementById(ringtoneId);
+  if(!sound) return;
+  sound.loop = true;
+  sound.volume = 1;
+  sound.play();
+  currentAlarms[index] = sound;
+
+  setTimeout(() => {
+    if(currentAlarms[index]){
+      currentAlarms[index].pause();
+      currentAlarms[index].currentTime = 0;
+      delete currentAlarms[index];
+    }
+  }, 150000);
+}
+function stopAlarm(index){
+  if(currentAlarms[index]){
+    currentAlarms[index].pause();
+    currentAlarms[index].currentTime = 0;
+    delete currentAlarms[index];
+    alert("Alarm stopped!");
+  }
+}
+
+/* Sorting helpers */
+function statusRank(status){
+  if(status === "New") return 1;
+  if(status === "In progress") return 2;
+  return 3;
+}
+function dueValue(issue){
+  if(!issue.alarm) return Number.POSITIVE_INFINITY;
+  return new Date(issue.alarm).getTime();
+}
+
+/* Inline edit controls */
+function startEdit(index){ editingIndex = index; render(); }
+function cancelEdit(){ editingIndex = null; render(); }
+
+function saveEdit(index){
+  const name = document.getElementById(`edit_name_${index}`).value.trim();
+  if(!name) return alert("Task name required");
+
+  const assignee = document.getElementById(`edit_assignee_${index}`).value.trim();
+  const status = document.getElementById(`edit_status_${index}`).value;
+  const type = document.getElementById(`edit_type_${index}`).value;
+  const ringtone = document.getElementById(`edit_ringtone_${index}`).value;
+  const color = document.getElementById(`edit_color_${index}`).value;
+
+  const date = document.getElementById(`edit_date_${index}`).value;
+  const time = document.getElementById(`edit_time_${index}`).value;
+  const alarm = (date && time) ? new Date(date + "T" + time).toISOString() : null;
+
+  const old = issues[index];
+  const alarmChanged = (old.alarm || null) !== (alarm || null);
+
+  issues[index] = {
+    ...old,
+    name, assignee, status, type, ringtone, color, alarm,
+    triggered: alarmChanged ? false : (old.triggered || false)
+  };
+
+  saveData();
+  editingIndex = null;
+  render();
+}
+
+/* Render */
+function render(){
+  const table = document.getElementById("issueTable");
+  table.innerHTML = "";
+
+  const searchTerm = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+  const typeFilter = document.getElementById("typeFilter").value || "All";
+  const sortBy = document.getElementById("sortBy").value || "due_asc";
+
+  let view = issues.filter(issue => {
+    const matchesType = (typeFilter === "All") || (issue.type === typeFilter);
+    if(!searchTerm) return matchesType;
+
+    const dueText = issue.alarm ? new Date(issue.alarm).toLocaleString().toLowerCase() : "";
+    const haystack = [issue.name, issue.assignee, issue.status, issue.type, dueText].join(" ").toLowerCase();
+    return matchesType && haystack.includes(searchTerm);
+  });
+
+  view.sort((a,b) => {
+    switch(sortBy){
+      case "due_asc": return dueValue(a) - dueValue(b);
+      case "due_desc": return dueValue(b) - dueValue(a);
+      case "name_asc": return (a.name||"").localeCompare(b.name||"");
+      case "name_desc": return (b.name||"").localeCompare(a.name||"");
+      case "status_asc": return statusRank(a.status) - statusRank(b.status);
+      case "status_desc": return statusRank(b.status) - statusRank(a.status);
+      default: return dueValue(a) - dueValue(b);
+    }
+  });
+
+  document.getElementById("resultCount").textContent = `Showing ${view.length} of ${issues.length}`;
+
+  view.forEach(issue => {
+    const index = issues.indexOf(issue);
+    const isEditing = (editingIndex === index);
+
+    const statusClass =
+      issue.status === "New" ? "new" :
+      issue.status === "In progress" ? "progress" : "completed";
+
+    let overdueClass = "";
+    let completedClass = "";
+    if(issue.status === "Completed") completedClass = "completed-row";
+    else if(issue.alarm && new Date(issue.alarm) < new Date()) overdueClass = "overdue";
+
+    const color = issue.color || "#22c55e";
+    const due = isoToLocalInputs(issue.alarm);
+
+    if(!isEditing){
+      table.insertAdjacentHTML("beforeend", `
+        <tr class="task-row ${overdueClass} ${completedClass}" style="border-left-color:${color}">
+          <td><span class="chip" style="background:${color}"></span>${escapeHtml(issue.name)}</td>
+          <td>${escapeHtml(issue.assignee || "")}</td>
+          <td>
+            <select onchange="updateStatus(${index}, this.value)" class="status ${statusClass}">
+              <option ${issue.status==="New"?"selected":""}>New</option>
+              <option ${issue.status==="In progress"?"selected":""}>In progress</option>
+              <option ${issue.status==="Completed"?"selected":""}>Completed</option>
+            </select>
+          </td>
+          <td>${escapeHtml(issue.type)}</td>
+          <td>${issue.alarm ? new Date(issue.alarm).toLocaleString() : ""}</td>
+          <td>
+            <div class="actions">
+              <button class="edit-btn" onclick="startEdit(${index})">Edit</button>
+              <button class="delete-btn" onclick="deleteIssue(${index})">Delete</button>
+              <button class="snooze-btn" onclick="snooze(${index})">Snooze</button>
+              <button class="stop-btn" onclick="stopAlarm(${index})">Stop</button>
+            </div>
+          </td>
+        </tr>
+      `);
+    } else {
+      table.insertAdjacentHTML("beforeend", `
+        <tr class="task-row ${overdueClass} ${completedClass}" style="border-left-color:${color}">
+          <td class="inline-grid">
+            <input id="edit_name_${index}" value="${escapeHtml(issue.name || "")}" />
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="chip" style="background:${color}"></span>
+              <input id="edit_color_${index}" type="color" value="${color}" title="Pick task color">
+            </div>
+          </td>
+
+          <td><input id="edit_assignee_${index}" value="${escapeHtml(issue.assignee || "")}" /></td>
+
+          <td>
+            <select id="edit_status_${index}">
+              <option value="New" ${issue.status==="New"?"selected":""}>New</option>
+              <option value="In progress" ${issue.status==="In progress"?"selected":""}>In progress</option>
+              <option value="Completed" ${issue.status==="Completed"?"selected":""}>Completed</option>
+            </select>
+          </td>
+
+          <td>
+            <select id="edit_type_${index}">
+              ${typeOptionsHtml(issue.type)}
+            </select>
+          </td>
+
+          <td class="inline-grid">
+            <div class="due-grid">
+              <input id="edit_date_${index}" type="date" value="${due.date}">
+              <input id="edit_time_${index}" type="time" value="${due.time}">
+            </div>
+            <select id="edit_ringtone_${index}">
+              <option value="beep" ${issue.ringtone==="beep"?"selected":""}>Beep</option>
+              <option value="bell" ${issue.ringtone==="bell"?"selected":""}>Bell</option>
+              <option value="chime" ${issue.ringtone==="chime"?"selected":""}>Chime</option>
+            </select>
+          </td>
+
+          <td>
+            <div class="actions">
+              <button class="save-btn" onclick="saveEdit(${index})">Save</button>
+              <button class="cancel-btn" onclick="cancelEdit()">Cancel</button>
+              <button class="delete-btn" onclick="deleteIssue(${index})">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `);
+    }
+  });
+}
+
+/* Utilities */
+function typeOptionsHtml(selected){
+  const types = ["Assignment","Project","Seatwork","Quiz","Exam","Activity","Presentation"];
+  return types.map(t => `<option value="${t}" ${t===selected?"selected":""}>${t}</option>`).join("");
+}
+function escapeHtml(str){
+  return String(str ?? "")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+/* Add from MODAL -> then auto close and show list */
+function addIssueFromModal(){
+  const name = document.getElementById("name").value.trim();
+  const assignee = document.getElementById("assignee").value.trim();
+  const status = document.getElementById("status").value;
+  const type = document.getElementById("type").value;
+  const alarm = getAlarmDateTimeFromInputs("alarmDate","alarmTime");
+  const ringtone = document.getElementById("ringtone").value;
+
+  if(!name) return alert("Task name required");
+
+  issues.push({
+    name, assignee, status, type,
+    alarm,
+    ringtone,
+    triggered:false,
+    color:"#22c55e"
+  });
+
+  saveData();
+  closeAddModal();     // auto close
+  render();            // show list only
+}
+
+function clearAddForm(){
+  document.getElementById("name").value = "";
+  document.getElementById("assignee").value = "";
+  document.getElementById("status").value = "New";
+  document.getElementById("type").value = "Assignment";
+  document.getElementById("alarmDate").value = "";
+  document.getElementById("alarmTime").value = "";
+  document.getElementById("ringtone").value = "beep";
+}
+
+function deleteIssue(index){
+  if(editingIndex === index) editingIndex = null;
+  issues.splice(index, 1);
+  saveData();
+  render();
+}
+function updateStatus(index, value){
+  issues[index].status = value;
+  saveData();
+  render();
+}
+function snooze(index){
+  if(!issues[index].alarm) return;
+  const newTime = new Date(new Date(issues[index].alarm).getTime() + 5*60000);
+  issues[index].alarm = newTime.toISOString();
+  issues[index].triggered = false;
+  saveData();
+  render();
+  alert("Snoozed 5 minutes!");
+}
+
+/* Alarm checker */
+setInterval(() => {
+  const now = Date.now();
+  issues.forEach((issue, index) => {
+    if(issue.alarm && !issue.triggered){
+      const alarmTime = new Date(issue.alarm).getTime();
+      if(now >= alarmTime){
+        issue.triggered = true;
+        saveData();
+
+        if(issue.ringtone==="beep") playAlarm("beepSound", index);
+        else if(issue.ringtone==="bell") playAlarm("bellSound", index);
+        else playAlarm("chimeSound", index);
+
+        if(Notification.permission==="granted"){
+          new Notification("Task Reminder", { body: issue.name });
+        } else {
+          alert("Reminder: " + issue.name);
+        }
+      }
+    }
+  });
+}, 1000);
+
+if(Notification.permission !== "granted") Notification.requestPermission();
+
+render();
+</script>
+</body>
+</html>

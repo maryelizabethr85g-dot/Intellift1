@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Smart Flashcards</title>
+
+<!-- PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+
+<!-- DOCX -->
+<script src="https://unpkg.com/mammoth@1.6.0/mammoth.browser.min.js"></script>
+
+<!-- OCR for PNG/JPEG/GIF -->
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<!-- Puter AI -->
+<script src="https://js.puter.com/v2/"></script>
+
+<style>
+:root{
+  --bg1:#031017; --bg2:#071a2a; --panel:#061523; --panel2:#040f19;
+  --text:#eaffff; --muted:#bffcff;
+  --accent1:#22d3ee; --accent2:#a78bfa;
+  --cardFront1:#34d399; --cardFront2:#22c55e;
+  --cardBack1:#a78bfa; --cardBack2:#6d28d9;
+  --ring:rgba(255,255,255,.10);
+  --shadow:0 12px 30px rgba(0,0,0,.55);
+}
+
+*{ box-sizing:border-box; }
+
+body{
+  margin:0;
+  font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 20% 10%, rgba(255,255,255,.06), transparent 60%),
+    linear-gradient(135deg,var(--bg1),var(--bg2));
+  color:var(--text);
+  display:flex; flex-direction:column; align-items:center;
+  min-height:100vh;
+}
+
+header{
+  width:100%;
+  text-align:center;
+  padding:18px 14px;
+  font-size:24px;
+  font-weight:800;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0)),
+    var(--panel);
+  box-shadow:0 4px 18px rgba(0,0,0,.35);
+  border-bottom:1px solid var(--ring);
+}
+
+.container{
+  width:95%;
+  max-width:1200px;
+  display:grid;
+  grid-template-columns: 1fr 2fr;
+  gap:26px;
+  margin:26px auto 34px;
+}
+@media(max-width:900px){ .container{ grid-template-columns: 1fr; } }
+
+.left,.right{
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0)),
+    var(--panel);
+  border:1px solid var(--ring);
+  border-radius:24px;
+  box-shadow:var(--shadow);
+  padding:22px;
+}
+
+.left{ display:flex; flex-direction:column; gap:14px; }
+.right{ display:flex; flex-direction:column; align-items:center; gap:16px; position:relative; }
+
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:16px;
+}
+
+.field{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.row-2{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:14px;
+  align-items:end;
+}
+@media(max-width:520px){ .row-2{ grid-template-columns:1fr; } }
+
+label{
+  font-size:12px;
+  color:var(--muted);
+  letter-spacing:.2px;
+}
+
+input,select,button,textarea{
+  width:100%;
+  padding:12px 14px;
+  border-radius:16px;
+  border:none;
+  font-size:14px;
+  outline:none;
+}
+
+input,select,textarea{
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,0)),
+    var(--panel2);
+  color:var(--text);
+  border:1px solid rgba(255,255,255,.12);
+}
+
+textarea{
+  min-height:120px;
+  resize:vertical;
+  line-height:1.35;
+}
+
+input::placeholder, textarea::placeholder{ color:rgba(255,255,255,.45); }
+
+button{
+  background:linear-gradient(45deg,var(--accent1),var(--accent2));
+  color:white;
+  font-weight:800;
+  cursor:pointer;
+  transition:transform .15s ease, filter .15s ease, opacity .15s ease;
+  border:1px solid rgba(255,255,255,.12);
+}
+button:hover{ transform:translateY(-1px); filter:brightness(1.03); }
+button:active{ transform:translateY(0px) scale(.99); }
+button.secondary{
+  width:auto;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,0)),
+    var(--panel2);
+  border:1px solid rgba(255,255,255,.16);
+  font-weight:700;
+}
+button:disabled{ opacity:.55; cursor:not-allowed; transform:none; }
+
+.small{ font-size:12px; color:var(--muted); line-height:1.35; }
+
+#cardIndicator{ font-weight:900; font-size:18px; }
+
+.flashcard{
+  width:100%;
+  max-width:560px;
+  height:280px;
+  perspective:1200px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  position:relative;
+  z-index:1;
+}
+
+.card-inner{
+  width:100%;
+  height:100%;
+  position:relative;
+  transform-style:preserve-3d;
+  transition:transform .65s cubic-bezier(.2,.8,.2,1);
+  border-radius:26px;
+  will-change:transform;
+}
+.flashcard.flip .card-inner{ transform:rotateY(180deg); }
+
+.card-face{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:22px;
+  border-radius:26px;
+  font-size:17px;
+  line-height:1.35;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  overflow:hidden;
+  transform:translateZ(0);
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 14px 38px rgba(0,0,0,.55);
+}
+.card-face::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(900px 300px at 20% 15%, rgba(255,255,255,.22), transparent 55%),
+    radial-gradient(700px 240px at 80% 0%, rgba(255,255,255,.12), transparent 60%);
+  pointer-events:none;
+  opacity:.55;
+}
+.card-front{ background:linear-gradient(135deg,var(--cardFront1),var(--cardFront2)); }
+.card-back{
+  background:linear-gradient(135deg,var(--cardBack1),var(--cardBack2));
+  transform:rotateY(180deg);
+}
+.card-face > *{ position:relative; z-index:1; }
+
+.controls{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:center;
+  position:relative;
+  z-index:10;
+}
+.controls button{ width:auto; padding:10px 14px; border-radius:16px; }
+
+#cardCount{ opacity:.85; color:var(--muted); }
+
+/* loader */
+#loaderContainer{
+  width:100%;
+  height:12px;
+  background:rgba(0,0,0,.18);
+  border-radius:50px;
+  overflow:hidden;
+  display:none;
+  border:1px solid rgba(255,255,255,.08);
+}
+#loader{
+  height:100%;
+  width:40%;
+  border-radius:50px;
+  background:repeating-linear-gradient(
+    45deg,
+    var(--accent1),
+    var(--accent1) 10px,
+    var(--accent2) 10px,
+    var(--accent2) 20px
+  );
+  animation:move 1s linear infinite;
+}
+@keyframes move{
+  0%{transform:translateX(-100%);}
+  100%{transform:translateX(300%);}
+}
+
+/* Voice combobox */
+.voice-combobox{ position:relative; }
+.voice-input{ width:100%; padding-right:44px; }
+.voice-caret{
+  position:absolute;
+  right:14px;
+  top:50%;
+  transform:translateY(-50%);
+  opacity:.8;
+  pointer-events:none;
+}
+.voice-list{
+  position:absolute;
+  left:0; right:0;
+  top: calc(100% + 8px);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0)),
+    var(--panel2);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:16px;
+  box-shadow:0 14px 38px rgba(0,0,0,.55);
+  max-height:240px;
+  overflow:auto;
+  padding:6px;
+  display:none;
+  z-index:999;
+}
+.voice-list.open{ display:block; }
+.voice-item{
+  padding:10px 10px;
+  border-radius:14px;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.voice-item:hover{ background: rgba(255,255,255,.08); }
+.voice-item .name{ font-weight:800; font-size:13px; }
+.voice-item .meta{ font-size:12px; color:var(--muted); }
+.voice-item.badge{ cursor:default; opacity:.9; }
+.voice-item.badge:hover{ background:transparent; }
+
+kbd{
+  background: rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.14);
+  padding:1px 6px;
+  border-radius:8px;
+  font-size:11px;
+  color:var(--muted);
+}
+
+/* mode tabs */
+.mode-tabs{ display:flex; gap:10px; }
+.mode-tabs button{ flex:1; padding:10px 12px; border-radius:14px; }
+.mode-tabs button.active{
+  outline:2px solid rgba(255,255,255,.22);
+  filter:brightness(1.08);
+}
+.hidden{ display:none !important; }
+
+/* sound toggle row */
+.sound-row{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  justify-content:space-between;
+}
+.sound-row .lefty{ display:flex; flex-direction:column; gap:4px; }
+.sound-row .righty{ display:flex; gap:10px; align-items:center; }
+.toggle{
+  appearance:none;
+  width:48px; height:28px;
+  border-radius:999px;
+  background:rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.18);
+  position:relative;
+  cursor:pointer;
+  outline:none;
+}
+.toggle:before{
+  content:"";
+  position:absolute;
+  top:50%; left:4px;
+  width:20px; height:20px;
+  border-radius:999px;
+  transform:translateY(-50%);
+  background:white;
+  transition:.18s ease;
+}
+.toggle:checked{
+  background:linear-gradient(45deg,var(--accent1),var(--accent2));
+}
+.toggle:checked:before{ left:24px; }
+</style>
+</head>
+
+<body>
+<header>Flashcard Generator</header>
+
+<div class="container">
+  <div class="left">
+    <div class="form-grid">
+
+      <div class="field">
+        <label>Input Mode</label>
+        <div class="mode-tabs">
+          <button class="secondary active" id="tabFile" type="button" onclick="setInputMode('file')">File</button>
+          <button class="secondary" id="tabText" type="button" onclick="setInputMode('text')">Type Text</button>
+          <button class="secondary" id="tabTopic" type="button" onclick="setInputMode('topic')">Topic Only</button>
+        </div>
+        <div class="small">Upload a file, paste your notes, or enter a topic.</div>
+      </div>
+
+      <!-- FILE MODE -->
+      <div id="fileMode">
+        <div class="field">
+          <input type="file" id="fileInput">
+          <div class="small">
+            
+          </div>
+        </div>
+      </div>
+
+      <!-- TEXT MODE -->
+      <div id="textMode" class="hidden">
+        <div class="field">
+          <label>Paste / Type your notes</label>
+          <textarea id="typedText" placeholder="Paste your lesson here..."></textarea>
+        </div>
+      </div>
+
+      <!-- TOPIC MODE -->
+      <div id="topicMode" class="hidden">
+        <div class="field">
+          <label>Topic</label>
+          <input id="topicText" placeholder='e.g. "Photosynthesis", "Ohm’s Law"'>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Difficulty</label>
+          <select id="difficulty">
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>No. of Cards</label>
+          <input type="number" id="cardNumber" value="5" min="1" max="100">
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Auto Flip (seconds)</label>
+          <input type="number" id="autoTime" min="1" max="20000" value="0">
+        </div>
+
+        <div class="field">
+          <label>Theme</label>
+          <select id="themeSelector" onchange="changeTheme(this.value)">
+            <option value="dark">Dark Blue</option>
+            <option value="purple">Purple</option>
+            <option value="aurora" selected>Aurora</option>
+            <option value="ocean">Ocean</option>
+            <option value="forest">Forest</option>
+            <option value="sunset">Sunset</option>
+            <option value="rose">Rose</option>
+            <option value="coffee">Coffee</option>
+            <option value="paper">Paper</option>
+            <option value="mono">Mono</option>
+            <option value="neon">Neon</option>
+            <option value="cyber">Cyberpunk</option>
+            <option value="lavender">Lavender</option>
+            <option value="mint">Mint</option>
+            <option value="desert">Desert</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Text-to-Speech Voice (type to search)</label>
+        <div class="voice-combobox">
+          <input id="voiceCombo" class="voice-input" type="text" value="English" autocomplete="off">
+          <div class="voice-caret">▾</div>
+          <div id="voiceList" class="voice-list"></div>
+        </div>
+        <div class="small" id="voiceHint">Tip: try <kbd>English</kbd>, <kbd>en</kbd>, <kbd>Filipino</kbd>, <kbd>Tagalog</kbd>, <kbd>tl-PH</kbd>.</div>
+      </div>
+
+      <!-- ✅ SOUND EFFECTS -->
+      <div class="field">
+        <label>Sound Effects</label>
+        <div class="sound-row">
+          <div class="lefty">
+            <div style="font-weight:800">Enable UI sounds</div>
+            <div class="small">Clicks, flips, next/prev, success/error, toggles.</div>
+          </div>
+          <div class="righty">
+            <input id="sfxToggle" class="toggle" type="checkbox" checked>
+          </div>
+        </div>
+        <div class="row-2" style="margin-top:10px">
+          <div class="field" style="margin:0">
+            <label>SFX Volume</label>
+            <input id="sfxVol" type="number" min="0" max="100" value="100">
+          </div>
+          <div class="field" style="margin:0">
+            <label>Test</label>
+            <button class="secondary" type="button" onclick="playSFX('click')">Play Click</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="genBtn" onclick="generateFlashcards()">Generate Flashcards</button>
+      <div id="loaderContainer"><div id="loader"></div></div>
+      <div class="small" id="statusText">Choose an input mode and provide content.</div>
+    </div>
+  </div>
+
+  <div class="right">
+    <div id="cardIndicator">Question</div>
+
+    <div class="flashcard" id="flashcard" aria-label="Flashcard">
+      <div class="card-inner">
+        <div class="card-face card-front"><div id="cardFront">Generate to begin</div></div>
+        <div class="card-face card-back"><div id="cardBack"></div></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="secondary" onclick="prevCard()" id="prevBtn">Previous</button>
+      <button class="secondary" onclick="nextCard()" id="nextBtn">Next</button>
+      <button onclick="toggleAuto()" id="autoBtn">Autoplay</button>
+      <button onclick="toggleTTS()" id="ttsBtn">TTS: Off</button>
+      <button class="secondary" onclick="readCard()" id="readBtn">🔊 Read</button>
+    </div>
+
+    <div id="cardCount"></div>
+  </div>
+</div>
+
+<script>
+/* =========================
+   SOUND EFFECTS (WebAudio)
+   ========================= */
+let audioCtx = null;
+
+function ensureAudio(){
+  if (!audioCtx){
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function sfxEnabled(){
+  return document.getElementById("sfxToggle").checked;
+}
+function sfxVolume(){
+  const v = parseFloat(document.getElementById("sfxVol").value);
+  if (isNaN(v)) return 0.35;
+  return Math.max(0, Math.min(1, v/100));
+}
+
+// Simple synth SFX generator
+function beep({freq=440, dur=0.08, type="sine", gain=0.18, sweepTo=null}){
+  ensureAudio();
+  const t0 = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t0);
+  if (sweepTo){
+    osc.frequency.exponentialRampToValueAtTime(sweepTo, t0 + dur);
+  }
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(gain, t0 + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+  osc.connect(g);
+  g.connect(audioCtx.destination);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.02);
+}
+
+function noisePop(dur=0.06, gain=0.08){
+  ensureAudio();
+  const bufferSize = Math.floor(audioCtx.sampleRate * dur);
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i=0;i<bufferSize;i++){
+    data[i] = (Math.random()*2-1) * (1 - i/bufferSize); // decay
+  }
+  const src = audioCtx.createBufferSource();
+  const g = audioCtx.createGain();
+  g.gain.value = gain;
+  src.buffer = buffer;
+  src.connect(g);
+  g.connect(audioCtx.destination);
+  src.start();
+}
+
+function playSFX(kind){
+  if (!sfxEnabled()) return;
+  const vol = sfxVolume();
+
+  // Kind map (short + punchy)
+  if (kind === "click") beep({freq:880, dur:0.05, type:"square", gain:0.10*vol, sweepTo:760});
+  else if (kind === "toggleOn") beep({freq:660, dur:0.07, type:"triangle", gain:0.14*vol, sweepTo:990});
+  else if (kind === "toggleOff") beep({freq:520, dur:0.07, type:"triangle", gain:0.12*vol, sweepTo:330});
+  else if (kind === "flip") { beep({freq:420, dur:0.05, type:"sine", gain:0.12*vol, sweepTo:560}); noisePop(0.04, 0.05*vol); }
+  else if (kind === "next") beep({freq:740, dur:0.06, type:"sine", gain:0.12*vol, sweepTo:980});
+  else if (kind === "prev") beep({freq:520, dur:0.06, type:"sine", gain:0.12*vol, sweepTo:380});
+  else if (kind === "success") { beep({freq:660, dur:0.08, type:"sine", gain:0.14*vol, sweepTo:880}); beep({freq:990, dur:0.08, type:"sine", gain:0.10*vol, sweepTo:1320}); }
+  else if (kind === "error") { beep({freq:220, dur:0.10, type:"sawtooth", gain:0.14*vol, sweepTo:160}); }
+  else if (kind === "start") { beep({freq:440, dur:0.08, type:"triangle", gain:0.12*vol, sweepTo:660}); }
+  else if (kind === "stop") { beep({freq:660, dur:0.06, type:"triangle", gain:0.10*vol, sweepTo:440}); }
+  else if (kind === "typing") beep({freq:1200, dur:0.02, type:"square", gain:0.05*vol});
+}
+
+// Enable audio on first user gesture (mobile)
+document.addEventListener("pointerdown", () => { ensureAudio(); }, { once:true });
+
+// Auto attach click SFX to all buttons/selects (safe)
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("button, select, input[type='checkbox']");
+  if (!el) return;
+  if (el.id === "sfxToggle"){
+    playSFX(el.checked ? "toggleOn" : "toggleOff");
+    return;
+  }
+  if (el.tagName === "BUTTON") playSFX("click");
+}, true);
+
+/* =========================
+   THEMES
+   ========================= */
+function changeTheme(theme){
+  playSFX("click");
+  const root=document.documentElement;
+  const themes = {
+    dark:     {bg1:"#0b1020", bg2:"#0f1b36", panel:"#121c34", panel2:"#0f172a", text:"#ffffff", muted:"#a6b2cc",
+               accent1:"#f97316", accent2:"#fb923c", cf1:"#22c55e", cf2:"#16a34a", cb1:"#3b82f6", cb2:"#2563eb"},
+    purple:   {bg1:"#2e1065", bg2:"#4c1d95", panel:"#3b0764", panel2:"#1a0f3d", text:"#ffffff", muted:"#efe8ff",
+               accent1:"#a855f7", accent2:"#c084fc", cf1:"#9333ea", cf2:"#7e22ce", cb1:"#5b21b6", cb2:"#4c1d95"},
+    aurora:   {bg1:"#031017", bg2:"#071a2a", panel:"#061523", panel2:"#040f19", text:"#eaffff", muted:"#bffcff",
+               accent1:"#22d3ee", accent2:"#a78bfa", cf1:"#34d399", cf2:"#22c55e", cb1:"#a78bfa", cb2:"#6d28d9"},
+    ocean:    {bg1:"#031225", bg2:"#063b5b", panel:"#052a44", panel2:"#031a2f", text:"#ffffff", muted:"#bfe9ff",
+               accent1:"#38bdf8", accent2:"#22d3ee", cf1:"#34d399", cf2:"#10b981", cb1:"#38bdf8", cb2:"#2563eb"},
+    forest:   {bg1:"#03130d", bg2:"#064e3b", panel:"#063a2d", panel2:"#052e16", text:"#ffffff", muted:"#c4ffe9",
+               accent1:"#22c55e", accent2:"#86efac", cf1:"#22c55e", cf2:"#16a34a", cb1:"#38bdf8", cb2:"#2563eb"},
+    sunset:   {bg1:"#2a0d0b", bg2:"#3a1b0b", panel:"#2a1510", panel2:"#20110c", text:"#ffffff", muted:"#ffe0c2",
+               accent1:"#f97316", accent2:"#fbbf24", cf1:"#fb923c", cf2:"#f97316", cb1:"#ef4444", cb2:"#b91c1c"},
+    rose:     {bg1:"#220813", bg2:"#3b0a1e", panel:"#2b0f1b", panel2:"#1e0b12", text:"#ffffff", muted:"#ffd1e4",
+               accent1:"#fb7185", accent2:"#f43f5e", cf1:"#f59e0b", cf2:"#f97316", cb1:"#fb7185", cb2:"#e11d48"},
+    coffee:   {bg1:"#140d08", bg2:"#2a1c14", panel:"#23170f", panel2:"#1a120d", text:"#fff7ed", muted:"#f2d7c3",
+               accent1:"#f59e0b", accent2:"#fb923c", cf1:"#a16207", cf2:"#d97706", cb1:"#c2410c", cb2:"#9a3412"},
+    paper:    {bg1:"#f8fafc", bg2:"#eef2ff", panel:"#ffffff", panel2:"#f1f5f9", text:"#0f172a", muted:"#475569",
+               accent1:"#2563eb", accent2:"#3b82f6", cf1:"#16a34a", cf2:"#22c55e", cb1:"#2563eb", cb2:"#1d4ed8"},
+    mono:     {bg1:"#0b0b0b", bg2:"#1a1a1a", panel:"#111111", panel2:"#0c0c0c", text:"#ffffff", muted:"#b7b7b7",
+               accent1:"#ffffff", accent2:"#d4d4d4", cf1:"#262626", cf2:"#111111", cb1:"#404040", cb2:"#262626"},
+    neon:     {bg1:"#020617", bg2:"#000000", panel:"#0b1220", panel2:"#050814", text:"#eaffff", muted:"#b5f7ff",
+               accent1:"#00f5ff", accent2:"#39ff14", cf1:"#39ff14", cf2:"#00f5ff", cb1:"#f472b6", cb2:"#a855f7"},
+    cyber:    {bg1:"#050414", bg2:"#100728", panel:"#0c0a1d", panel2:"#070516", text:"#f8fafc", muted:"#c7bfff",
+               accent1:"#22d3ee", accent2:"#f472b6", cf1:"#39ff14", cf2:"#00f5ff", cb1:"#f472b6", cb2:"#a855f7"},
+    lavender: {bg1:"#15122a", bg2:"#2a1f4a", panel:"#1c1733", panel2:"#14122a", text:"#ffffff", muted:"#efe8ff",
+               accent1:"#c4b5fd", accent2:"#a78bfa", cf1:"#fda4af", cf2:"#fb7185", cb1:"#a78bfa", cb2:"#6d28d9"},
+    mint:     {bg1:"#061a13", bg2:"#0b2a1f", panel:"#082018", panel2:"#061a13", text:"#ffffff", muted:"#c9ffe8",
+               accent1:"#34d399", accent2:"#22c55e", cf1:"#34d399", cf2:"#10b981", cb1:"#38bdf8", cb2:"#2563eb"},
+    desert:   {bg1:"#1f1308", bg2:"#3a2a10", panel:"#2a1c0e", panel2:"#201509", text:"#fff7ed", muted:"#ffd9a8",
+               accent1:"#f59e0b", accent2:"#f97316", cf1:"#eab308", cf2:"#f59e0b", cb1:"#60a5fa", cb2:"#2563eb"}
+  };
+  const t = themes[theme] || themes.aurora;
+
+  root.style.setProperty('--bg1', t.bg1);
+  root.style.setProperty('--bg2', t.bg2);
+  root.style.setProperty('--panel', t.panel);
+  root.style.setProperty('--panel2', t.panel2);
+  root.style.setProperty('--text', t.text);
+  root.style.setProperty('--muted', t.muted);
+  root.style.setProperty('--accent1', t.accent1);
+  root.style.setProperty('--accent2', t.accent2);
+  root.style.setProperty('--cardFront1', t.cf1);
+  root.style.setProperty('--cardFront2', t.cf2);
+  root.style.setProperty('--cardBack1', t.cb1);
+  root.style.setProperty('--cardBack2', t.cb2);
+}
+
+/* =========================
+   INPUT MODE
+   ========================= */
+let inputMode = "file";
+function setInputMode(mode){
+  playSFX("click");
+  inputMode = mode;
+  document.getElementById("tabFile").classList.toggle("active", mode==="file");
+  document.getElementById("tabText").classList.toggle("active", mode==="text");
+  document.getElementById("tabTopic").classList.toggle("active", mode==="topic");
+
+  document.getElementById("fileMode").classList.toggle("hidden", mode!=="file");
+  document.getElementById("textMode").classList.toggle("hidden", mode!=="text");
+  document.getElementById("topicMode").classList.toggle("hidden", mode!=="topic");
+
+  statusText.textContent = "Provide content and generate.";
+}
+
+/* =========================
+   FILE READING + OCR
+   ========================= */
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+
+let extractedText="", lessonText="", flashcards=[], currentIndex=0;
+let autoInterval=null, processingPromise=null;
+let ttsEnabled=false, ttsChainTimer=null;
+
+const statusText = document.getElementById("statusText");
+const loaderContainer = document.getElementById("loaderContainer");
+const flashcardEl = document.getElementById("flashcard");
+const indicatorEl = document.getElementById("cardIndicator");
+const autoBtn = document.getElementById("autoBtn");
+const ttsBtn = document.getElementById("ttsBtn");
+const genBtn = document.getElementById("genBtn");
+
+document.getElementById("fileInput").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  playSFX("click");
+  processingPromise = processFile(file);
+});
+
+function extOf(name){
+  const m = (name||"").toLowerCase().match(/\.([a-z0-9]+)$/);
+  return m ? m[1] : "";
+}
+function isImageFile(file){
+  const t = (file.type||"").toLowerCase();
+  const ext = extOf(file.name);
+  return t.startsWith("image/") || ["png","jpg","jpeg","gif","webp","bmp"].includes(ext);
+}
+
+async function ocrImageFile(file){
+  const dataURL = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+
+  const img = await new Promise((resolve, reject) => {
+    const i = new Image();
+    i.onload = () => resolve(i);
+    i.onerror = reject;
+    i.src = dataURL;
+  });
+
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d", { willReadFrequently:true });
+
+  const scale = Math.max(1, Math.min(2.5, 1400 / Math.max(img.width, img.height)));
+  canvas.width = Math.round(img.width * scale);
+  canvas.height = Math.round(img.height * scale);
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+  playSFX("start");
+
+  const { data } = await Tesseract.recognize(canvas, "eng", {
+    logger: (m) => {
+      if (m.status && typeof m.progress === "number") {
+        const pct = Math.round(m.progress * 100);
+        statusText.textContent = `OCR: ${m.status} (${pct}%)`;
+      }
+    }
+  });
+
+  playSFX("success");
+  return (data.text || "").trim();
+}
+
+async function processFile(file){
+  extractedText=""; lessonText="";
+  statusText.textContent = `Loading: ${file.name}...`;
+  genBtn.disabled = true;
+
+  try{
+    const name = (file.name || "").toLowerCase();
+    const isPdf = file.type === "application/pdf" || name.endsWith(".pdf");
+    const isDocx = file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" || name.endsWith(".docx");
+    const isText = file.type.startsWith("text/") || name.endsWith(".txt") || name.endsWith(".md") || name.endsWith(".csv");
+
+    if (isPdf){
+      playSFX("start");
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument(new Uint8Array(buf)).promise;
+      let combined = "";
+      for (let i=1; i<=pdf.numPages; i++){
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        combined += content.items.map(item => item.str).join(" ") + "\n";
+      }
+      extractedText = combined.trim();
+      playSFX("success");
+    } else if (isDocx){
+      playSFX("start");
+      const buf = await file.arrayBuffer();
+      const result = await mammoth.extractRawText({ arrayBuffer: buf });
+      extractedText = (result.value || "").trim();
+      if (!extractedText) extractedText = "DOCX loaded but no readable text was found.";
+      playSFX("success");
+    } else if (isImageFile(file)){
+      statusText.textContent = "Running OCR on image (this may take a bit)...";
+      extractedText = await ocrImageFile(file);
+      if (!extractedText) extractedText = "OCR found no readable text. Try a clearer image.";
+    } else if (isText){
+      playSFX("start");
+      extractedText = (await file.text()).trim();
+      playSFX("success");
+    } else {
+      extractedText = (await file.text().catch(()=> "")).trim();
+      if (!extractedText) extractedText = `File "${file.name}" could not be read as text. Use PDF/TXT/DOCX or an image with readable text.`;
+    }
+
+    lessonText = extractedText.slice(0, 15000);
+    statusText.textContent = `Loaded (${lessonText.length.toLocaleString()} chars). Ready to generate.`;
+  }catch(err){
+    console.error(err);
+    playSFX("error");
+    statusText.textContent = "Failed to read file. See console.";
+  }finally{
+    genBtn.disabled = false;
+  }
+}
+
+/* =========================
+   GENERATE
+   ========================= */
+async function generateFlashcards(){
+  let sourceText = "";
+
+  if (inputMode === "file"){
+    if (processingPromise) await processingPromise;
+    sourceText = lessonText.trim();
+    if (!sourceText){
+      playSFX("error");
+      alert("Upload a file first, or switch to Type Text / Topic Only.");
+      return;
+    }
+  }
+
+  if (inputMode === "text"){
+    sourceText = (document.getElementById("typedText").value || "").trim();
+    if (sourceText.length < 10){
+      playSFX("error");
+      alert("Please type/paste more text (at least a few sentences).");
+      return;
+    }
+  }
+
+  if (inputMode === "topic"){
+    const topic = (document.getElementById("topicText").value || "").trim();
+    if (!topic){
+      playSFX("error");
+      alert("Please enter a topic.");
+      return;
+    }
+    sourceText = topic;
+  }
+
+  let count = parseInt(document.getElementById("cardNumber").value, 10);
+  if (isNaN(count) || count < 1) count = 10;
+  if (count > 100) count = 100;
+
+  const diff = document.getElementById("difficulty").value;
+
+  loaderContainer.style.display = "block";
+  statusText.textContent = "Generating flashcards...";
+  playSFX("start");
+
+  const diffInstruction = {
+    easy: "Use simple definition-based questions and short answers.",
+    medium: "Use concept understanding, comparisons, and cause-effect questions.",
+    hard: "Use analytical and application-based questions (why/how/apply)."
+  }[diff] || "Use balanced exam-style questions.";
+
+  const prompt = (inputMode === "topic")
+    ? `
+Create EXACTLY ${count} flashcards for studying this TOPIC:
+
+TOPIC: ${sourceText}
+
+Rules:
+- Assume the student wants a complete review.
+- Include key definitions, key ideas, processes, pros/cons, and common exam questions.
+- Answers should be 1–4 sentences.
+- No repetition.
+- Difficulty: ${diffInstruction}
+
+OUTPUT MUST BE STRICT JSON ONLY:
+[
+  {"question":"...","answer":"..."},
+  ...
+]
+`.trim()
+    : `
+Create EXACTLY ${count} flashcards from the STUDY TEXT below.
+
+Rules:
+- Use only important concepts from the provided text.
+- No repetition.
+- Answers should be 1–4 sentences.
+- Difficulty: ${diffInstruction}
+
+OUTPUT MUST BE STRICT JSON ONLY:
+[
+  {"question":"...","answer":"..."},
+  ...
+]
+
+STUDY TEXT:
+${sourceText.slice(0, 15000)}
+`.trim();
+
+  try{
+    const response = await puter.ai.chat(prompt, { model: "gpt-5-mini" });
+    let content = response?.message?.content ?? response?.text ?? response;
+    content = String(content || "").trim();
+
+    const a = content.indexOf("[");
+    const b = content.lastIndexOf("]");
+    if (a !== -1 && b !== -1) content = content.slice(a, b + 1);
+
+    const parsed = JSON.parse(content);
+    flashcards = Array.isArray(parsed) ? parsed : [];
+    flashcards = flashcards.filter(c => c && typeof c.question === "string" && typeof c.answer === "string");
+    if (!flashcards.length) throw new Error("Empty/invalid flashcards");
+
+    currentIndex = 0;
+    stopAutoplay();
+    stopTTSChain();
+    showCard();
+    statusText.textContent = `Done. Generated ${flashcards.length} cards.`;
+    playSFX("success");
+  }catch(e){
+    console.error(e);
+    playSFX("error");
+    alert("AI format error. Try fewer cards or shorter text.");
+    statusText.textContent = "AI error. Check console.";
+  }finally{
+    loaderContainer.style.display = "none";
+  }
+}
+
+/* =========================
+   CARDS
+   ========================= */
+function showCard(){
+  if (!flashcards.length) return;
+  const card = flashcards[currentIndex];
+  document.getElementById("cardFront").innerText = card.question;
+  document.getElementById("cardBack").innerText = card.answer;
+  flashcardEl.classList.remove("flip");
+  indicatorEl.innerText = "Question";
+  document.getElementById("cardCount").innerText = `Card ${currentIndex+1} / ${flashcards.length}`;
+}
+
+flashcardEl.addEventListener("click", () => {
+  flashcardEl.classList.toggle("flip");
+  updateIndicator();
+  playSFX("flip");
+});
+
+function updateIndicator(){
+  indicatorEl.innerText = flashcardEl.classList.contains("flip") ? "Answer" : "Question";
+}
+
+function nextCard(){
+  if (!flashcards.length) return;
+  currentIndex=(currentIndex+1)%flashcards.length;
+  showCard();
+  playSFX("next");
+}
+function prevCard(){
+  if (!flashcards.length) return;
+  currentIndex=(currentIndex-1+flashcards.length)%flashcards.length;
+  showCard();
+  playSFX("prev");
+}
+
+/* =========================
+   AUTOPLAY
+   ========================= */
+function getFlipIntervalSeconds(){
+  return Math.max(1, Math.min(20, parseFloat(document.getElementById("autoTime").value) || 3));
+}
+function toggleAuto(){
+  if (!flashcards.length) return;
+  if (ttsEnabled){ playSFX("error"); alert("Autoplay is controlled by TTS while TTS is ON."); return; }
+  if (autoInterval){ stopAutoplay(); playSFX("stop"); return; }
+
+  const interval = getFlipIntervalSeconds();
+  autoBtn.textContent = "Stop Auto";
+  playSFX("start");
+
+  autoInterval = setInterval(() => {
+    flashcardEl.classList.toggle("flip");
+    updateIndicator();
+    playSFX("flip");
+    setTimeout(() => {
+      currentIndex = (currentIndex + 1) % flashcards.length;
+      showCard();
+      playSFX("next");
+    }, Math.max(350, interval*500));
+  }, interval*1000);
+}
+function stopAutoplay(){
+  if (autoInterval){ clearInterval(autoInterval); autoInterval=null; }
+  autoBtn.textContent = "Autoplay";
+}
+
+/* =========================
+   VOICES (same as before)
+   ========================= */
+const voiceCombo = document.getElementById("voiceCombo");
+const voiceList = document.getElementById("voiceList");
+const voiceHint = document.getElementById("voiceHint");
+
+let allVoices = [];
+let selectedVoiceURI = "";
+
+function isFilipinoVoice(v){
+  const lang=(v.lang||"").toLowerCase();
+  const name=(v.name||"").toLowerCase();
+  return lang.includes("fil") || lang.includes("tl") || name.includes("filip") || name.includes("tagalog");
+}
+function niceVoiceLabel(v){
+  const def = v.default ? " • default" : "";
+  return `${v.name} — ${v.lang}${def}`;
+}
+function populateVoices(){
+  allVoices = speechSynthesis.getVoices() || [];
+  const fil = allVoices.find(isFilipinoVoice);
+  const def = allVoices.find(v=>v.default) || allVoices[0];
+  selectedVoiceURI = fil?.voiceURI || def?.voiceURI || "";
+
+  if (!voiceCombo.value) voiceCombo.value = "English";
+  const selected = getSelectedVoice();
+  if (selected) voiceCombo.value = niceVoiceLabel(selected);
+
+  voiceHint.innerHTML = (allVoices.some(isFilipinoVoice))
+    ? `Filipino/Tagalog voice detected. Try <kbd>tl-PH</kbd> / <kbd>fil-PH</kbd>.`
+    : ``;
+}
+speechSynthesis.onvoiceschanged = populateVoices;
+populateVoices();
+
+function openVoiceList(){
+  renderVoiceList(voiceCombo.value || "English");
+  voiceList.classList.add("open");
+}
+function closeVoiceList(){ voiceList.classList.remove("open"); }
+
+function renderVoiceList(query){
+  const q = (query || "").trim().toLowerCase();
+  let voices = allVoices;
+
+  if (q){
+    voices = allVoices.filter(v => (`${v.name} ${v.lang} ${v.voiceURI}`.toLowerCase().includes(q)));
+  }
+
+  voices = [...voices].sort((a,b)=>{
+    const aFil = isFilipinoVoice(a) ? 0 : 1;
+    const bFil = isFilipinoVoice(b) ? 0 : 1;
+    if (aFil !== bFil) return aFil - bFil;
+    const aEn = /^en/i.test(a.lang) ? 0 : 1;
+    const bEn = /^en/i.test(b.lang) ? 0 : 1;
+    if (aEn !== bEn) return aEn - bEn;
+    return (a.name||"").localeCompare(b.name||"");
+  });
+
+  voiceList.innerHTML = "";
+
+  if (!allVoices.length){
+    const div = document.createElement("div");
+    div.className = "voice-item badge";
+    div.innerHTML = `<div class="name">No voices available</div><div class="meta">Tap the page once, then try again.</div>`;
+    voiceList.appendChild(div);
+    return;
+  }
+
+  if (!voices.length){
+    const div = document.createElement("div");
+    div.className = "voice-item badge";
+    div.innerHTML = `<div class="name">No match</div><div class="meta">Try: English, en-US, Filipino, tl-PH</div>`;
+    voiceList.appendChild(div);
+    return;
+  }
+
+  for (const v of voices){
+    const item = document.createElement("div");
+    item.className = "voice-item";
+    item.innerHTML = `
+      <div class="name">${v.name}</div>
+      <div class="meta">${v.lang}${v.default ? " • default" : ""}${isFilipinoVoice(v) ? " • Filipino/Tagalog" : ""}</div>
+    `;
+    item.addEventListener("click", () => {
+      selectedVoiceURI = v.voiceURI;
+      voiceCombo.value = niceVoiceLabel(v);
+      closeVoiceList();
+      playSFX("click");
+    });
+    voiceList.appendChild(item);
+  }
+}
+
+voiceCombo.addEventListener("focus", () => {
+  const txt = (voiceCombo.value || "").trim();
+  const looksLikeLabel = txt.includes("—");
+  if (looksLikeLabel) voiceCombo.value = "English";
+  openVoiceList();
+  voiceCombo.select();
+});
+voiceCombo.addEventListener("click", () => {
+  if (!voiceList.classList.contains("open")) openVoiceList();
+});
+voiceCombo.addEventListener("input", () => {
+  if (!voiceList.classList.contains("open")) voiceList.classList.add("open");
+  renderVoiceList(voiceCombo.value);
+  playSFX("typing");
+});
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".voice-combobox")) closeVoiceList();
+});
+
+function getSelectedVoice(){
+  if (!selectedVoiceURI) return null;
+  return allVoices.find(v => v.voiceURI === selectedVoiceURI) || null;
+}
+
+/* =========================
+   TTS + AUTO FLIP CHAIN
+   ========================= */
+function toggleTTS(){
+  if (!flashcards.length){ playSFX("error"); alert("Generate flashcards first."); return; }
+  ttsEnabled = !ttsEnabled;
+  ttsBtn.textContent = ttsEnabled ? "TTS: On" : "TTS: Off";
+  playSFX(ttsEnabled ? "toggleOn" : "toggleOff");
+
+  if (ttsEnabled) stopAutoplay();
+  if (ttsEnabled) startTTSChain();
+  else stopTTSChain();
+}
+
+function stopTTSChain(){
+  if (ttsChainTimer){ clearTimeout(ttsChainTimer); ttsChainTimer=null; }
+  try{ speechSynthesis.cancel(); }catch(e){}
+}
+
+function startTTSChain(){
+  stopTTSChain();
+  runTTSLoopStep();
+}
+
+function runTTSLoopStep(){
+  if (!ttsEnabled || !flashcards.length) return;
+  const interval = getFlipIntervalSeconds();
+  const card = flashcards[currentIndex];
+
+  flashcardEl.classList.remove("flip");
+  updateIndicator();
+
+  speakText(card.question, () => {
+    if (!ttsEnabled) return;
+    ttsChainTimer = setTimeout(() => {
+      if (!ttsEnabled) return;
+
+      flashcardEl.classList.add("flip");
+      updateIndicator();
+      playSFX("flip");
+
+      speakText(card.answer, () => {
+        if (!ttsEnabled) return;
+        ttsChainTimer = setTimeout(() => {
+          if (!ttsEnabled) return;
+          currentIndex = (currentIndex + 1) % flashcards.length;
+          showCard();
+          playSFX("next");
+          runTTSLoopStep();
+        }, interval*1000);
+      });
+
+    }, interval*1000);
+  });
+}
+
+function speakText(text, onEnd){
+  try{ speechSynthesis.cancel(); }catch(e){}
+  const utter = new SpeechSynthesisUtterance(String(text||""));
+  const v = getSelectedVoice();
+  if (v) utter.voice = v;
+  utter.rate = 1.0;
+  utter.pitch = 1.0;
+  utter.onend = () => { if (typeof onEnd === "function") onEnd(); };
+  utter.onerror = () => { if (typeof onEnd === "function") onEnd(); };
+  speechSynthesis.speak(utter);
+}
+
+function readCard(){
+  if (!flashcards.length) return;
+  playSFX("click");
+  const card = flashcards[currentIndex];
+  const flipped = flashcardEl.classList.contains("flip");
+  speakText(flipped ? card.answer : card.question, null);
+}
+
+/* init */
+changeTheme(document.getElementById("themeSelector").value);
+setInputMode("file");
+
+// extra: SFX volume clamp
+document.getElementById("sfxVol").addEventListener("change", () => {
+  let v = parseFloat(document.getElementById("sfxVol").value);
+  if (isNaN(v)) v = 50;
+  v = Math.max(0, Math.min(100, v));
+  document.getElementById("sfxVol").value = v;
+});
+</script>
+</body>
+</html>
